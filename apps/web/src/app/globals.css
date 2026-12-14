@@ -1,0 +1,138 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Core ZUVVO 4-color brand palette */
+  --zuvvo-navy: rgb(0, 16, 91);       /* #00105B */
+  --zuvvo-indigo: rgb(96, 97, 182);   /* #6061B6 */
+  --zuvvo-lavender: rgb(201, 181, 224); /* #C9B5E0 */
+  --zuvvo-cream: rgb(252, 249, 236);  /* #FCF9EC */
+
+  /* Semantic tokens derived strictly from the 4-color palette */
+  --bg: #FCF9EC;
+  --surface: #FFFFFF;
+  --surface-tint: #F4EFE0;
+  --surface-lavender: rgba(201, 181, 224, 0.22);
+  --ink: #00105B;
+  --ink-secondary: rgba(0, 16, 91, 0.72);
+  --ink-muted: rgba(0, 16, 91, 0.56);
+  --accent: #6061B6;
+  --accent-soft: #C9B5E0;
+  --border: rgba(0, 16, 91, 0.12);
+  --border-strong: rgba(0, 16, 91, 0.22);
+
+  /* Dark bay surface tokens */
+  --bay-bg: #00105B;
+  --bay-surface: #071A6E;
+  --bay-raised: #0F237D;
+  --bay-ink: #FCF9EC;
+  --bay-ink-muted: rgba(252, 249, 236, 0.72);
+  --bay-border: rgba(252, 249, 236, 0.14);
+
+  /* Semantic operational statuses (toned to sit harmoniously with navy/cream) */
+  --ok: #157F59;
+  --warn: #B4690E;
+  --danger: #B4232C;
+}
+
+.dark {
+  --bg: #00105B;
+  --surface: #061768;
+  --surface-tint: #0D2078;
+  --surface-lavender: rgba(201, 181, 224, 0.12);
+  --ink: #FCF9EC;
+  --ink-secondary: rgba(252, 249, 236, 0.8);
+  --ink-muted: rgba(201, 181, 224, 0.76);
+  --accent: #C9B5E0;
+  --accent-soft: #6061B6;
+  --border: rgba(252, 249, 236, 0.14);
+  --border-strong: rgba(201, 181, 224, 0.28);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans), "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Subtle ledger dot-grid */
+.zuvvo-grid-bg {
+  background-image: radial-gradient(rgba(0, 16, 91, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.zuvvo-bay-grid {
+  background-image:
+    linear-gradient(to right, rgba(201, 181, 224, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(201, 181, 224, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Reduced-motion safety */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  html,
+  body[data-printing-memo="true"] {
+    background: #ffffff !important;
+    color: #00105B !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body[data-printing-memo="true"] > :not([data-printable-memo-root="true"]) {
+    display: none !important;
+  }
+
+  body[data-printing-memo="true"] [data-printable-memo-root="true"] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+  }
+}

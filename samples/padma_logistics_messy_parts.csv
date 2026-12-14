@@ -1,0 +1,86 @@
+﻿Padma Logistics - Manufacturing & Parts Unorganized Register,,Owner: Mahdi,,Exported: Dec 2026
+Note: Mixed Bangla/English sheet - verify headers before import
+
+  পণ্য কোড ,পণ্যের নাম / Part Name,Category,পরিমাণ,একক,ক্রয়মূল্য,Selling Price,গুদাম,Reorder,Supplier,Machine Line,Origin,Remarks
+ PL-1001 ,  CNC Spindle Bearing 6204,Bearings,331,pcs,420,650,DHK-MAIN,১৫,Dhaka Bearing House,Line-A,Japan,urgent check
+ PL-1002 ,  হাইড্রোলিক সিল কিট ৪৫মিমি,Hydraulics,118,set,850,1250,DHK-MAIN,15,Apex Tools BD,Line-B,Germany,
+ PL-1003 ,  Industrial V-Belt B52,Belts & Pulleys, ৩০৬ ,pcs,190,310,DHK-MAIN,25,Padma Industrial,Line-A,Taiwan,
+ PL-1004 ,  স্টেইনলেস বোল্ট এম১২ (৫০ প্যাক),Fasteners,115,pack,৳260,390,গুদাম-০১,15,Apex Tools BD,Assembly-1,Dhaka,
+ PL-1005 ,  Servo Motor Encoder Cable 5m,Electronics,291,pcs,১৮৫০,2600,গুদাম-০১,১৫,সুরমা হার্ডওয়্যার,Line-C,Korea,urgent check
+ PL-1006 ,  কপার ওয়েন্ডিং তার ২.৫মিমি,Electrical, ২৩৩ ,roll,3400,"4,250",CTG-PORT,40,Padma Industrial,Winding-2,Narayanganj,urgent check
+ PL-1007 ,  Pneumatic Solenoid Valve 24V,Pneumatics,361,pcs,1420,1980,CTG-PORT,25,Dhaka Bearing House,Line-B,China,urgent check
+ PL-1008 ,  গিয়ার পাম্প অয়েল ফিল্টার,Filtration,114,pcs,৳520,780,DHK-MAIN,25,Padma Industrial,Line-D,India,bin relocated
+ PL-1009 ,  Tungsten Carbide Insert CNMG,Tooling, ৫৩ ,box,2900,"3,850",CTG-PORT,২৫,Apex Tools BD,CNC-Bay,Japan,অডিট পেন্ডিং
+ PL-1010 ,  ইন্ডাস্ট্রিয়াল কুল্যান্ট ২০ লিটার,Lubricants,26,drum,৪১০০,5200,GZP-MFG,40,Apex Tools BD,CNC-Bay,Singapore,
+ PL-1011 ,  Aluminum Extrusion Profile 40x40,Raw Materials,197,bar,980,1380,গুদাম-০১,15,Dhaka Bearing House,Frame-1,Chattogram,QC passed
+ PL-1012 ,  রাবার কনভেয়ার বেল্ট রোল,Conveyors, ১৮৯ ,meter,৳1250,"1,750",DHK-01,40,Padma Industrial,Pack-Line,Dhaka,
+ PL-1013 ,  Proximity Sensor NPN 12mm,Sensors,342,pcs,490,740,CTG-PORT,১৫,Padma Industrial,Line-C,Taiwan,urgent check
+ PL-1014 ,  লোহার শ্যাফট কলার ২৫মিমি,Machined Parts,55,pcs,140,230,CTG-PORT,25,সুরমা হার্ডওয়্যার,Lathe-2,Gazipur,অডিট পেন্ডিং
+ PL-1015 ,  Brake Pad Kit Forklift 3T,Fleet Parts, ৮৭ ,set,২৪০০,"3,250",CTG-PORT,25,Meghna Metals,Dock-Yard,Japan,অডিট পেন্ডিং
+ PL-1016 ,  CNC Spindle Bearing 6204 #16,Bearings,363,pcs,৳420,650,DHK-MAIN,40,Apex Tools BD,Line-A,Japan,urgent check
+ PL-1017 ,  হাইড্রোলিক সিল কিট ৪৫মিমি #17,Hydraulics,277,set,850,1250,DHK-01,৪০,Meghna Metals,Line-B,Germany,bin relocated
+ PL-1018 ,  Industrial V-Belt B52 #18,Belts & Pulleys, ১৯৮ ,pcs,190,310,গুদাম-০১,25,Meghna Metals,Line-A,Taiwan,অডিট পেন্ডিং
+ PL-1019 ,  স্টেইনলেস বোল্ট এম১২ (৫০ প্যাক) #19,Fasteners,32,pack,260,390,DHK-MAIN,15,Dhaka Bearing House,Assembly-1,Dhaka,bin relocated
+ PL-1020 ,  Servo Motor Encoder Cable 5m #20,Electronics,141,pcs,৳1850,2600,DHK-01,15,Apex Tools BD,Line-C,Korea,অডিট পেন্ডিং
+ PL-1021 ,  কপার ওয়েন্ডিং তার ২.৫মিমি #21,Electrical, ১১২ ,roll,3400,"4,250",GZP-MFG,৪০,সুরমা হার্ডওয়্যার,Winding-2,Narayanganj,bin relocated
+ PL-1022 ,  Pneumatic Solenoid Valve 24V #22,Pneumatics,77,pcs,1420,1980,DHK-01,25,Meghna Metals,Line-B,China,QC passed
+ PL-1023 ,  গিয়ার পাম্প অয়েল ফিল্টার #23,Filtration,279,pcs,520,780,গুদাম-০১,25,সুরমা হার্ডওয়্যার,Line-D,India,QC passed
+ PL-1024 ,  Tungsten Carbide Insert CNMG #24,Tooling, ২০৮ ,box,৳2900,"3,850",DHK-01,25,Meghna Metals,CNC-Bay,Japan,QC passed
+ PL-1025 ,  ইন্ডাস্ট্রিয়াল কুল্যান্ট ২০ লিটার #25,Lubricants,256,drum,৪১০০,5200,DHK-MAIN,১৫,Padma Industrial,CNC-Bay,Singapore,urgent check
+ PL-1026 ,  Aluminum Extrusion Profile 40x40 #26,Raw Materials,325,bar,980,1380,GZP-MFG,15,Apex Tools BD,Frame-1,Chattogram,
+  ,  রাবার কনভেয়ার বেল্ট রোল #27,Conveyors, ২০১ ,meter,1250,"1,750",গুদাম-০১,25,সুরমা হার্ডওয়্যার,Pack-Line,Dhaka,QC passed
+ PL-1028 ,  Proximity Sensor NPN 12mm #28,Sensors,132,pcs,৳490,740,DHK-MAIN,40,Padma Industrial,Line-C,Taiwan,QC passed
+ PL-1029 ,  লোহার শ্যাফট কলার ২৫মিমি #29,Machined Parts,140,pcs,140,230,CTG-PORT,৪০,Padma Industrial,Lathe-2,Gazipur,অডিট পেন্ডিং
+ PL-1030 ,  Brake Pad Kit Forklift 3T #30,Fleet Parts, ২২৬ ,set,২৪০০,"3,250",GZP-MFG,15,Padma Industrial,Dock-Yard,Japan,অডিট পেন্ডিং
+ PL-1031 ,  CNC Spindle Bearing 6204 #31,Bearings,260,pcs,420,650,গুদাম-০১,15,Padma Industrial,Line-A,Japan,অডিট পেন্ডিং
+ PL-1032 ,  হাইড্রোলিক সিল কিট ৪৫মিমি #32,Hydraulics,331,set,৳850,1250,গুদাম-০১,40,Meghna Metals,Line-B,Germany,urgent check
+ PL-1033 ,  Industrial V-Belt B52 #33,Belts & Pulleys, ১৯৫ ,pcs,190,310,গুদাম-০১,১৫,Apex Tools BD,Line-A,Taiwan,
+ PL-1034 ,  স্টেইনলেস বোল্ট এম১২ (৫০ প্যাক) #34,Fasteners,310,pack,260,390,GZP-MFG,25,Padma Industrial,Assembly-1,Dhaka,
+ PL-1035 ,  Servo Motor Encoder Cable 5m #35,Electronics,189,pcs,১৮৫০,2600,DHK-01,25,Padma Industrial,Line-C,Korea,urgent check
+ PL-1036 ,  কপার ওয়েন্ডিং তার ২.৫মিমি #36,Electrical, ২৯৪ ,roll,৳3400,"4,250",DHK-MAIN,15,সুরমা হার্ডওয়্যার,Winding-2,Narayanganj,
+ PL-1037 ,  Pneumatic Solenoid Valve 24V #37,Pneumatics,276,pcs,1420,1980,DHK-01,১৫,সুরমা হার্ডওয়্যার,Line-B,China,QC passed
+ PL-1038 ,  গিয়ার পাম্প অয়েল ফিল্টার #38,Filtration,88,pcs,520,780,গুদাম-০১,25,Apex Tools BD,Line-D,India,bin relocated
+ PL-1039 ,  Tungsten Carbide Insert CNMG #39,Tooling, ১১২ ,box,2900,"3,850",DHK-01,40,Dhaka Bearing House,CNC-Bay,Japan,bin relocated
+ PL-1040 ,  ইন্ডাস্ট্রিয়াল কুল্যান্ট ২০ লিটার #40,Lubricants,347,drum,৳4100,5200,CTG-PORT,40,সুরমা হার্ডওয়্যার,CNC-Bay,Singapore,QC passed
+ PL-1041 ,  Aluminum Extrusion Profile 40x40 #41,Raw Materials,235,bar,980,1380,DHK-01,১৫,Meghna Metals,Frame-1,Chattogram,
+ PL-1042 ,  রাবার কনভেয়ার বেল্ট রোল #42,Conveyors, ১৭৭ ,meter,1250,"1,750",গুদাম-০১,15,Apex Tools BD,Pack-Line,Dhaka,urgent check
+ PL-1043 ,  Proximity Sensor NPN 12mm #43,Sensors,305,pcs,490,740,DHK-MAIN,15,Padma Industrial,Line-C,Taiwan,
+ PL-1044 ,  লোহার শ্যাফট কলার ২৫মিমি #44,Machined Parts,121,pcs,৳140,230,DHK-MAIN,15,Dhaka Bearing House,Lathe-2,Gazipur,
+ PL-1045 ,  Brake Pad Kit Forklift 3T #45,Fleet Parts, ২৬৭ ,set,২৪০০,"3,250",CTG-PORT,১৫,সুরমা হার্ডওয়্যার,Dock-Yard,Japan,urgent check
+ PL-1046 ,  CNC Spindle Bearing 6204 #46,Bearings,280,pcs,420,650,গুদাম-০১,15,Apex Tools BD,Line-A,Japan,bin relocated
+ PL-1047 ,  হাইড্রোলিক সিল কিট ৪৫মিমি #47,Hydraulics,128,set,850,1250,GZP-MFG,25,Meghna Metals,Line-B,Germany,
+ PL-1048 ,  Industrial V-Belt B52 #48,Belts & Pulleys, ৫৩ ,pcs,৳190,310,GZP-MFG,40,Dhaka Bearing House,Line-A,Taiwan,bin relocated
+ PL-1049 ,  স্টেইনলেস বোল্ট এম১২ (৫০ প্যাক) #49,Fasteners,214,pack,260,390,DHK-MAIN,২৫,Padma Industrial,Assembly-1,Dhaka,
+ PL-1050 ,  Servo Motor Encoder Cable 5m #50,Electronics,210,pcs,১৮৫০,2600,CTG-PORT,40,Padma Industrial,Line-C,Korea,urgent check
+ PL-1051 ,  কপার ওয়েন্ডিং তার ২.৫মিমি #51,Electrical, ১০২ ,roll,3400,"4,250",গুদাম-০১,15,সুরমা হার্ডওয়্যার,Winding-2,Narayanganj,urgent check
+ PL-1052 ,  Pneumatic Solenoid Valve 24V #52,Pneumatics,220,pcs,৳1420,1980,CTG-PORT,15,সুরমা হার্ডওয়্যার,Line-B,China,urgent check
+ PL-1053 ,  গিয়ার পাম্প অয়েল ফিল্টার #53,Filtration,42,pcs,520,780,গুদাম-০১,২৫,Padma Industrial,Line-D,India,
+ PL-1005 ,  Tungsten Carbide Insert CNMG #54,Tooling, ৩৩৭ ,box,2900,"3,850",DHK-MAIN,40,Padma Industrial,CNC-Bay,Japan,urgent check
+ PL-1055 ,  ইন্ডাস্ট্রিয়াল কুল্যান্ট ২০ লিটার #55,Lubricants,89,drum,৪১০০,5200,GZP-MFG,25,সুরমা হার্ডওয়্যার,CNC-Bay,Singapore,urgent check
+ PL-1056 ,  Aluminum Extrusion Profile 40x40 #56,Raw Materials,209,bar,৳980,1380,DHK-01,15,সুরমা হার্ডওয়্যার,Frame-1,Chattogram,
+ PL-1057 ,  রাবার কনভেয়ার বেল্ট রোল #57,Conveyors, ২০৩ ,meter,1250,"1,750",GZP-MFG,২৫,Dhaka Bearing House,Pack-Line,Dhaka,bin relocated
+ PL-1058 ,  Proximity Sensor NPN 12mm #58,Sensors,360,pcs,490,740,গুদাম-০১,40,সুরমা হার্ডওয়্যার,Line-C,Taiwan,urgent check
+ PL-1059 ,  লোহার শ্যাফট কলার ২৫মিমি #59,Machined Parts,101,pcs,140,230,DHK-01,25,Padma Industrial,Lathe-2,Gazipur,QC passed
+ PL-1060 ,  Brake Pad Kit Forklift 3T #60,Fleet Parts, ৩৮০ ,set,৳2400,"3,250",DHK-MAIN,40,Dhaka Bearing House,Dock-Yard,Japan,
+ PL-1061 ,  CNC Spindle Bearing 6204 #61,Bearings,29,pcs,420,650,GZP-MFG,৪০,Apex Tools BD,Line-A,Japan,QC passed
+ PL-1062 ,  হাইড্রোলিক সিল কিট ৪৫মিমি #62,Hydraulics,84,set,850,1250,গুদাম-০১,15,Padma Industrial,Line-B,Germany,urgent check
+ PL-1063 ,  Industrial V-Belt B52 #63,Belts & Pulleys, ৩৯ ,pcs,190,310,DHK-MAIN,40,Meghna Metals,Line-A,Taiwan,bin relocated
+ PL-1064 ,  স্টেইনলেস বোল্ট এম১২ (৫০ প্যাক) #64,Fasteners,65,pack,৳260,390,DHK-01,40,Apex Tools BD,Assembly-1,Dhaka,QC passed
+ PL-1065 ,  Servo Motor Encoder Cable 5m #65,Electronics,24,pcs,১৮৫০,2600,DHK-MAIN,৪০,সুরমা হার্ডওয়্যার,Line-C,Korea,QC passed
+ PL-1066 ,  কপার ওয়েন্ডিং তার ২.৫মিমি #66,Electrical, ২৯৩ ,roll,3400,"4,250",CTG-PORT,40,Dhaka Bearing House,Winding-2,Narayanganj,urgent check
+ PL-1067 ,  Pneumatic Solenoid Valve 24V #67,Pneumatics,346,pcs,1420,1980,CTG-PORT,40,Meghna Metals,Line-B,China,অডিট পেন্ডিং
+ PL-1068 ,  গিয়ার পাম্প অয়েল ফিল্টার #68,Filtration,206,pcs,৳520,780,CTG-PORT,15,সুরমা হার্ডওয়্যার,Line-D,India,অডিট পেন্ডিং
+ PL-1069 ,  Tungsten Carbide Insert CNMG #69,Tooling, ৪১ ,box,2900,"3,850",GZP-MFG,১৫,Apex Tools BD,CNC-Bay,Japan,QC passed
+ PL-1070 ,  ইন্ডাস্ট্রিয়াল কুল্যান্ট ২০ লিটার #70,Lubricants,55,drum,৪১০০,5200,গুদাম-০১,15,Meghna Metals,CNC-Bay,Singapore,QC passed
+ PL-1071 ,  Aluminum Extrusion Profile 40x40 #71,Raw Materials,139,bar,980,1380,CTG-PORT,15,Padma Industrial,Frame-1,Chattogram,urgent check
+ PL-1072 ,  রাবার কনভেয়ার বেল্ট রোল #72,Conveyors, ১৯৩ ,meter,৳1250,"1,750",DHK-01,25,সুরমা হার্ডওয়্যার,Pack-Line,Dhaka,QC passed
+ PL-1073 ,  Proximity Sensor NPN 12mm #73,Sensors,364,pcs,490,740,গুদাম-০১,২৫,Apex Tools BD,Line-C,Taiwan,
+ PL-1074 ,  লোহার শ্যাফট কলার ২৫মিমি #74,Machined Parts,345,pcs,140,230,CTG-PORT,40,Padma Industrial,Lathe-2,Gazipur,urgent check
+ PL-1075 ,  Brake Pad Kit Forklift 3T #75,Fleet Parts, ১৩৯ ,set,২৪০০,"3,250",DHK-MAIN,15,Apex Tools BD,Dock-Yard,Japan,urgent check
+ PL-1076 ,  CNC Spindle Bearing 6204 #76,Bearings,143,pcs,৳420,650,গুদাম-০১,25,Meghna Metals,Line-A,Japan,অডিট পেন্ডিং
+ PL-1077 ,  হাইড্রোলিক সিল কিট ৪৫মিমি #77,Hydraulics,108,set,850,1250,CTG-PORT,৪০,Apex Tools BD,Line-B,Germany,bin relocated
+ PL-1078 ,  Industrial V-Belt B52 #78,Belts & Pulleys, ১৩২ ,pcs,190,310,DHK-MAIN,15,সুরমা হার্ডওয়্যার,Line-A,Taiwan,অডিট পেন্ডিং
+ PL-1079 ,  স্টেইনলেস বোল্ট এম১২ (৫০ প্যাক) #79,Fasteners,26,pack,260,390,CTG-PORT,15,Meghna Metals,Assembly-1,Dhaka,অডিট পেন্ডিং
+ PL-1080 ,  Servo Motor Encoder Cable 5m #80,Electronics,86,pcs,৳1850,2600,GZP-MFG,40,Apex Tools BD,Line-C,Korea,bin relocated
+ PL-1081 ,  কপার ওয়েন্ডিং তার ২.৫মিমি #81,Electrical, ২৯১ ,roll,3400,"4,250",DHK-MAIN,১৫,Padma Industrial,Winding-2,Narayanganj,urgent check
+ PL-1082 ,  Pneumatic Solenoid Valve 24V #82,Pneumatics,283,pcs,1420,1980,CTG-PORT,15,Apex Tools BD,Line-B,China,QC passed

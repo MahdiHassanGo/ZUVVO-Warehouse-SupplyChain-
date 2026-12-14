@@ -1,0 +1,32 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.storage/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js / Vercel
+node_modules/
+.next/
+.vercel/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS & logs
+.DS_Store
+*.log
