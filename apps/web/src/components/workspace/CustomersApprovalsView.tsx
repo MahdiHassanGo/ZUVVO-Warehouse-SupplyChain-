@@ -5,7 +5,7 @@ import { Check, Clock, Lock, Pencil, Plus, Search, Trash2, Users, X } from "luci
 
 import { apiFetch } from "@/lib/api";
 import { PhysicsButton } from "@/components/motion/effects";
-import { SectionGuide } from "./SectionGuide";
+import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
 import { useLang } from "./i18n";
 import type { ApprovalRequestRow, AuthMe, CustomerRow, ProductRow } from "./types";
@@ -141,30 +141,32 @@ export function CustomersApprovalsView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.customers.title}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">
-            {corporate
-              ? tr(
-                  "Corporate Mode active: staff members can add entries and edit their own records with senior approval; deletions are restricted.",
-                  "কর্পোরেট মোড চালু: সাধারণ কর্মীরা নতুন ক্রেতা বা অর্ডার যোগ করতে পারবেন এবং নিজের ডাটা এডিট করলে তা সিনিয়রের অনুমোদনের জন্য যাবে; মুছে ফেলা বন্ধ থাকবে।"
-                )
-              : profile.guides.customers.subtitle}
-          </p>
-        </div>
-        <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.5} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={tr(`Search ${profile.terms.customerSingular.toLowerCase()} or code`, `${profile.terms.customerSingular} বা কোড দিয়ে খুঁজুন`)}
-            className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm"
-          />
-        </div>
-      </div>
-
-      <SectionGuide profile={profile} section="customers" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader
+        profile={profile}
+        section="customers"
+        subtitle={
+          corporate
+            ? tr(
+                "Corporate Mode active: staff members can add entries and edit their own records with senior approval; deletions are restricted.",
+                "কর্পোরেট মোড চালু: সাধারণ কর্মীরা নতুন ক্রেতা বা অর্ডার যোগ করতে পারবেন এবং নিজের ডাটা এডিট করলে তা সিনিয়রের অনুমোদনের জন্য যাবে; মুছে ফেলা বন্ধ থাকবে।"
+              )
+            : profile.guides.customers.subtitle
+        }
+        onReload={onReload}
+        onNotify={onNotify}
+        onNavigate={onNavigate}
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.5} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tr(`Search ${profile.terms.customerSingular.toLowerCase()} or code`, `${profile.terms.customerSingular} বা কোড দিয়ে খুঁজুন`)}
+              className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm"
+            />
+          </div>
+        }
+      />
 
       {/* Add customer */}
       <form

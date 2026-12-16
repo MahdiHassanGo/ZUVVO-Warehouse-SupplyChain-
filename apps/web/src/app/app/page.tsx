@@ -465,8 +465,6 @@ function WorkspaceShell() {
                 me={me}
                 metrics={metrics}
                 products={products}
-                suppliers={suppliers}
-                customers={customers}
                 widgets={me.tenant.dashboard_config?.widgets || []}
                 theme={theme}
                 onSaveConfig={saveDashboardConfig}

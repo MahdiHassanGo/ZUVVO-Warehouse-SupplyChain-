@@ -6,7 +6,7 @@ import { AlertTriangle, BookOpen, Check, Database, Download, FileSpreadsheet, Ro
 import { apiFetch, downloadApiFile } from "@/lib/api";
 import { PhysicsButton } from "@/components/motion/effects";
 import { AiAssistantChat } from "./AiAssistantChat";
-import { SectionGuide } from "./SectionGuide";
+import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
 import { useLang } from "./i18n";
 export { SettingsSecurityView } from "./GovernanceSettingsView";
@@ -159,29 +159,32 @@ export function ExcelImportView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.imports.title}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.imports.subtitle}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {isAdmin && (imports.length > 0 || products.length > 0) && (
-            <button
-              type="button"
-              onClick={() => setConfirmResetAll((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#B4232C]/40 bg-[#B4232C]/8 px-3 py-2 text-xs font-medium text-[#B4232C] hover:border-[#B4232C] cursor-pointer"
+      <SectionPageHeader
+        profile={profile}
+        section="imports"
+        onReload={onReload}
+        onNotify={onNotify}
+        onNavigate={onNavigate}
+        actions={
+          <>
+            {isAdmin && (imports.length > 0 || products.length > 0) && (
+              <button
+                type="button"
+                onClick={() => setConfirmResetAll((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#B4232C]/40 bg-[#B4232C]/8 px-3 py-2 text-xs font-medium text-[#B4232C] hover:border-[#B4232C] cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> {tx("Clear Current Data & Re-Upload")}
+              </button>
+            )}
+            <PhysicsButton
+              variant="ghost"
+              onClick={() => downloadApiFile("/api/imports/sample-template", "zuvvo_bangla_english_sample.xlsx")}
             >
-              <RotateCcw className="h-3.5 w-3.5" /> {tx("Clear Current Data & Re-Upload")}
-            </button>
-          )}
-          <PhysicsButton
-            variant="ghost"
-            onClick={() => downloadApiFile("/api/imports/sample-template", "zuvvo_bangla_english_sample.xlsx")}
-          >
-            <Download className="h-4 w-4" /> {tx("Sample Bangla/English Excel")}
-          </PhysicsButton>
-        </div>
-      </div>
+              <Download className="h-4 w-4" /> {tx("Sample Bangla/English Excel")}
+            </PhysicsButton>
+          </>
+        }
+      />
 
       {isAdmin && confirmResetAll && (
         <div className="rounded-[14px] border border-[#B4232C]/50 bg-[#B4232C]/8 p-4 text-xs space-y-3">
@@ -215,8 +218,6 @@ export function ExcelImportView({
           </div>
         </div>
       )}
-
-      <SectionGuide profile={profile} section="imports" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
 
       <label
         onDragOver={(e) => e.preventDefault()}
@@ -514,22 +515,23 @@ export function AiInsightsView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.ai.title}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.ai.subtitle}</p>
-        </div>
-        <div className="flex gap-2">
-          <PhysicsButton variant="ghost" onClick={syncVectors} disabled={syncing}>
-            <Database className="h-4 w-4 text-[var(--accent)]" /> {syncing ? tr("Indexing...", "ইনডেক্স হচ্ছে...") : tx("Sync Vector Search Index")}
-          </PhysicsButton>
-          <PhysicsButton variant="ghost" onClick={onReload}>
-            <Sparkles className="h-4 w-4 text-[var(--accent)]" /> {tx("Refresh")}
-          </PhysicsButton>
-        </div>
-      </div>
-
-      <SectionGuide profile={profile} section="ai" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader
+        profile={profile}
+        section="ai"
+        onReload={onReload}
+        onNotify={onNotify}
+        onNavigate={onNavigate}
+        actions={
+          <>
+            <PhysicsButton variant="ghost" onClick={syncVectors} disabled={syncing}>
+              <Database className="h-4 w-4 text-[var(--accent)]" /> {syncing ? tr("Indexing...", "ইনডেক্স হচ্ছে...") : tx("Sync Vector Search Index")}
+            </PhysicsButton>
+            <PhysicsButton variant="ghost" onClick={onReload}>
+              <Sparkles className="h-4 w-4 text-[var(--accent)]" /> {tx("Refresh")}
+            </PhysicsButton>
+          </>
+        }
+      />
 
       {companyProfile && (
         <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">

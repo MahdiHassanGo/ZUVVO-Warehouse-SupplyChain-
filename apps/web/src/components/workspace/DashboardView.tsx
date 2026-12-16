@@ -5,15 +5,13 @@ import { SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
 import { PhysicsButton, CursorRevealCard } from "@/components/motion/effects";
-import { SectionGuide } from "./SectionGuide";
+import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
 import { useLang } from "./i18n";
 import type {
   AuthMe,
-  CustomerRow,
   DashboardMetrics,
   ProductRow,
-  SupplierRow,
   WidgetConfig,
 } from "./types";
 
@@ -30,8 +28,6 @@ export function DashboardView({
   me,
   metrics,
   products = [],
-  suppliers = [],
-  customers = [],
   widgets,
   theme,
   onSaveConfig,
@@ -42,8 +38,6 @@ export function DashboardView({
   me?: AuthMe;
   metrics: DashboardMetrics | null;
   products?: ProductRow[];
-  suppliers?: SupplierRow[];
-  customers?: CustomerRow[];
   widgets: WidgetConfig[];
   theme: "cream" | "navy";
   onSaveConfig: (next: WidgetConfig[]) => Promise<void>;
@@ -51,7 +45,7 @@ export function DashboardView({
   onNavigate: (tab: string) => void;
   onNotify: (msg: string) => void;
 }) {
-  const { lang, tx, tr, num, industryLabel } = useLang();
+  const { lang, tx, tr, num } = useLang();
   const activeWidgets = widgets.length ? widgets : DEFAULT_WIDGETS;
   const [editing, setEditing] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
@@ -127,109 +121,29 @@ export function DashboardView({
     },
   ].filter((c) => isEnabled(c.id));
 
-  const topCategories = Array.from(
-    products.reduce((map, p) => {
-      if (p.category) map.set(p.category, (map.get(p.category) || 0) + 1);
-      return map;
-    }, new Map<string, number>())
-  )
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4);
-
-  const readinessMissing: Array<{ label: string; tab: string; cta: string }> = [];
-  if (metrics.kpis.total_skus === 0) {
-    readinessMissing.push({
-      label: tr(`No ${profile.terms.itemPlural.toLowerCase()} loaded yet`, `এখনো কোনো ${profile.terms.itemPlural} যোগ হয়নি`),
-      tab: "imports",
-      cta: tx("Upload Excel / CSV"),
-    });
-  }
-  if (metrics.kpis.total_warehouses === 0) {
-    readinessMissing.push({
-      label: tr(`No ${profile.terms.warehousePlural.toLowerCase()} added yet`, `এখনো কোনো ${profile.terms.warehousePlural} তৈরি হয়নি`),
-      tab: "warehouses",
-      cta: tr("Add Site", "গুদাম যোগ করুন"),
-    });
-  }
-  if (metrics.kpis.total_suppliers === 0) {
-    readinessMissing.push({
-      label: tr(`No ${profile.terms.supplierPlural.toLowerCase()} added yet (required for orders)`, `অর্ডারের জন্য অন্তত একটি ${profile.terms.supplierSingular} প্রয়োজন`),
-      tab: "suppliers",
-      cta: tr("Add Vendor", "সাপ্লায়ার যোগ করুন"),
-    });
-  }
-
   const maxAbsDelta = Math.max(1, ...metrics.recent_movements.map((m) => Math.abs(m.qty_delta)));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.dashboard.title}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.dashboard.subtitle}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <PhysicsButton variant="ghost" onClick={applyAiRecommendation} disabled={aiBusy}>
-            <Sparkles className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.5} />
-            {aiBusy ? tx("Analyzing...") : tx("AI Tailor Layout")}
-          </PhysicsButton>
-          <PhysicsButton variant="ghost" onClick={() => setEditing((v) => !v)}>
-            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
-            {editing ? tx("Done") : tx("Customize Cards")}
-          </PhysicsButton>
-        </div>
-      </div>
-
-      <SectionGuide profile={profile} section="dashboard" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
-
-      {(products.length > 0 || readinessMissing.length > 0) && (
-        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-sm font-semibold">{tx("Live Company & Data Intelligence Summary")}</div>
-              <div className="text-xs text-[var(--ink-secondary)]">
-                {tx("Active Sector Mode:")} <span className="font-semibold text-[var(--ink)]">{industryLabel(profile.inferredSector)}</span>
-                {topCategories.length > 0 &&
-                  tr(
-                    ` · Top Categories: ${topCategories.map(([c, n]) => `${c} (${n})`).join(", ")}`,
-                    ` · প্রধান ক্যাটাগরি: ${topCategories.map(([c, n]) => `${c} (${num(n)})`).join(", ")}`
-                  )}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="rounded-md bg-[var(--surface-tint)] px-2.5 py-1 font-mono">
-                {num(suppliers.length)} {profile.terms.supplierPlural}
-              </span>
-              <span className="rounded-md bg-[var(--surface-tint)] px-2.5 py-1 font-mono">
-                {num(customers.length)} {profile.terms.customerPlural}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate("ai")}
-                className="rounded-md border border-[var(--accent)]/40 bg-[var(--surface-lavender)] px-2.5 py-1 font-medium text-[var(--accent)] cursor-pointer"
-              >
-                {tx("Ask AI About Our Data")}
-              </button>
-            </div>
-          </div>
-
-          {readinessMissing.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3 text-xs">
-              <span className="font-medium text-[#B4690E]">{tx("Next Setup Actions:")}</span>
-              {readinessMissing.map((item) => (
-                <button
-                  key={item.tab}
-                  type="button"
-                  onClick={() => onNavigate(item.tab)}
-                  className="rounded-lg border border-[#B4690E]/40 bg-[#B4690E]/8 px-2.5 py-1 font-medium text-[var(--ink)] hover:border-[#B4690E] cursor-pointer"
-                >
-                  {item.label} → {item.cta}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <SectionPageHeader
+        profile={profile}
+        section="dashboard"
+        onReload={onReload}
+        onNotify={onNotify}
+        onNavigate={onNavigate}
+        actions={
+          <>
+            <PhysicsButton variant="ghost" onClick={applyAiRecommendation} disabled={aiBusy}>
+              <Sparkles className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.5} />
+              {aiBusy ? tx("Analyzing...") : tx("AI Tailor Layout")}
+            </PhysicsButton>
+            <PhysicsButton variant="ghost" onClick={() => setEditing((v) => !v)}>
+              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
+              {editing ? tx("Done") : tx("Customize Cards")}
+            </PhysicsButton>
+          </>
+        }
+      />
 
       {editing && (
         <div className="rounded-[14px] border border-[var(--border-strong)] bg-[var(--surface)] p-4">

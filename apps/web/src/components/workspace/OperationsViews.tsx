@@ -6,7 +6,7 @@ import { ArrowLeftRight, Clock, Download, Lock, PackageCheck, Pencil, Plus, Prin
 import { apiFetch, downloadApiFile } from "@/lib/api";
 import { PhysicsButton } from "@/components/motion/effects";
 import { PrintMemoModal, type PrintableMemoData } from "./PrintMemoModal";
-import { SectionGuide } from "./SectionGuide";
+import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
 import { useLang } from "./i18n";
 import type {
@@ -179,12 +179,7 @@ export function ProcurementReceivingView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.procurement.title}</h1>
-        <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.procurement.subtitle}</p>
-      </div>
-
-      <SectionGuide profile={profile} section="procurement" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader profile={profile} section="procurement" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
 
       <PrintMemoModal memo={printMemo} onClose={() => setPrintMemo(null)} />
 
@@ -522,12 +517,7 @@ export function InventoryTransfersView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.inventory.title}</h1>
-        <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.inventory.subtitle}</p>
-      </div>
-
-      <SectionGuide profile={profile} section="inventory" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader profile={profile} section="inventory" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <form onSubmit={adjustStock} className="space-y-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4">
@@ -728,22 +718,23 @@ export function DispatchReportsView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.reports.title}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.reports.subtitle}</p>
-        </div>
-        <div className="flex gap-2">
-          <PhysicsButton variant="ghost" onClick={() => downloadApiFile("/api/reports/export?format=csv", "zuvvo_inventory.csv")}>
-            <Download className="h-4 w-4" /> {tx("Export CSV Spreadsheet")}
-          </PhysicsButton>
-          <PhysicsButton variant="secondary" onClick={() => downloadApiFile("/api/reports/export?format=xlsx", "zuvvo_inventory.xlsx")}>
-            <Download className="h-4 w-4" /> {tx("Export Excel File")}
-          </PhysicsButton>
-        </div>
-      </div>
-
-      <SectionGuide profile={profile} section="reports" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader
+        profile={profile}
+        section="reports"
+        onReload={onReload}
+        onNotify={onNotify}
+        onNavigate={onNavigate}
+        actions={
+          <>
+            <PhysicsButton variant="ghost" onClick={() => downloadApiFile("/api/reports/export?format=csv", "zuvvo_inventory.csv")}>
+              <Download className="h-4 w-4" /> {tx("Export CSV Spreadsheet")}
+            </PhysicsButton>
+            <PhysicsButton variant="secondary" onClick={() => downloadApiFile("/api/reports/export?format=xlsx", "zuvvo_inventory.xlsx")}>
+              <Download className="h-4 w-4" /> {tx("Export Excel File")}
+            </PhysicsButton>
+          </>
+        }
+      />
 
       <PrintMemoModal memo={printMemo} onClose={() => setPrintMemo(null)} />
 

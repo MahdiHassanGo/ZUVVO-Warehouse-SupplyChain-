@@ -89,6 +89,7 @@ export const EN_TO_BN: Record<string, string> = {
   "Deny": "বাতিল করুন",
 
   // Guide bar
+  "How to use this": "ব্যবহারবিধি",
   "How to use this page": "এই পাতা ব্যবহারের নিয়ম",
   "Hide Guide": "নির্দেশনা লুকান",
   "Show Step-by-Step Guide": "ধাপে ধাপে নির্দেশনা দেখুন",

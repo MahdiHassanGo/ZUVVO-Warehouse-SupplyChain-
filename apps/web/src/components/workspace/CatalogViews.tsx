@@ -5,7 +5,7 @@ import { Plus, Search, Trash2 } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
 import { PhysicsButton } from "@/components/motion/effects";
-import { SectionGuide } from "./SectionGuide";
+import { SectionPageHeader } from "./SectionGuide";
 import { formatAttributeEntries, getIndustryProfile } from "./industryProfiles";
 import { useLang } from "./i18n";
 import type { AuthMe, ProductRow, SupplierRow, WarehouseRow } from "./types";
@@ -80,23 +80,24 @@ export function ProductsView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.products.title}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.products.subtitle}</p>
-        </div>
-        <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--ink-muted)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={tr(`Search ${profile.terms.itemCodeLabel.toLowerCase()} or name`, `${profile.terms.itemCodeLabel} বা নাম দিয়ে খুঁজুন`)}
-            className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm"
-          />
-        </div>
-      </div>
-
-      <SectionGuide profile={profile} section="products" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader
+        profile={profile}
+        section="products"
+        onReload={onReload}
+        onNotify={onNotify}
+        onNavigate={onNavigate}
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--ink-muted)]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tr(`Search ${profile.terms.itemCodeLabel.toLowerCase()} or name`, `${profile.terms.itemCodeLabel} বা নাম দিয়ে খুঁজুন`)}
+              className="w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm"
+            />
+          </div>
+        }
+      />
 
       <form
         onSubmit={handleCreate}
@@ -263,12 +264,7 @@ export function WarehousesView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.warehouses.title}</h1>
-        <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.warehouses.subtitle}</p>
-      </div>
-
-      <SectionGuide profile={profile} section="warehouses" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader profile={profile} section="warehouses" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <form onSubmit={createWarehouse} className="space-y-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4">
@@ -401,12 +397,7 @@ export function SuppliersView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{profile.guides.suppliers.title}</h1>
-        <p className="text-sm text-[var(--ink-secondary)]">{profile.guides.suppliers.subtitle}</p>
-      </div>
-
-      <SectionGuide profile={profile} section="suppliers" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
+      <SectionPageHeader profile={profile} section="suppliers" onReload={onReload} onNotify={onNotify} onNavigate={onNavigate} />
 
       <form onSubmit={handleCreate} className="grid gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-7 items-end">
         <div>
