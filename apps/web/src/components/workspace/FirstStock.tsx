@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, FileSpreadsheet } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { MaterialPresets, isDepot, QuantityField, type Material } from "./Materials";
 import { useLang } from "./i18n";
 import type { IndustryProfile } from "./industryProfiles";
 import type { AuthMe, ProductRow, WarehouseRow } from "./types";
@@ -27,6 +28,7 @@ export function FirstStock({
   const { tr, num } = useLang();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [preset, setPreset] = useState<Material>();
   const [qty, setQty] = useState("");
   const [productId, setProductId] = useState("");
   const [siteId, setSiteId] = useState("");
@@ -166,12 +168,15 @@ export function FirstStock({
         <fieldset disabled={busy} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
           {step < 2 ? (
             <>
+              {step === 1 && isDepot(tenant.industry) && <MaterialPresets choose={setPreset} />}
               <label>
                 {step === 0 ? tr("Site name", "স্থানের নাম") : tr("Product name", "পণ্যের নাম")}
                 <input
                   required
                   pattern=".*\S.*"
                   name="name"
+                  key={preset?.sku}
+                  defaultValue={preset?.name}
                   maxLength={step === 0 ? 160 : 200}
                   placeholder={step === 0 ? examples.warehouseName : examples.productName}
                 />
@@ -182,6 +187,8 @@ export function FirstStock({
                   required
                   pattern=".*\S.*"
                   name="code"
+                  key={preset?.sku}
+                  defaultValue={preset?.sku}
                   maxLength={step === 0 ? 40 : 80}
                   placeholder={step === 0 ? examples.warehouseCode : examples.sku}
                 />
@@ -190,7 +197,14 @@ export function FirstStock({
                 <>
                   <label>
                     {tr("Unit", "একক")}
-                    <input required name="unit" maxLength={32} pattern=".*\S.*" defaultValue={examples.unit} />
+                    <input
+                      required
+                      name="unit"
+                      maxLength={32}
+                      pattern=".*\S.*"
+                      key={preset?.sku}
+                      defaultValue={preset?.unit || examples.unit}
+                    />
                   </label>
                   <label>
                     {tr("Selling price", "বিক্রয় মূল্য")} ({tenant.currency || "USD"})
@@ -204,7 +218,13 @@ export function FirstStock({
                   ))}
                   <label>
                     {tr("Category (optional)", "বিভাগ (ঐচ্ছিক)")}
-                    <input name="category" maxLength={100} placeholder={examples.category} />
+                    <input
+                      name="category"
+                      key={preset?.sku}
+                      defaultValue={preset?.category}
+                      maxLength={100}
+                      placeholder={examples.category}
+                    />
                   </label>
                   <label>
                     {tr("Reorder at or below", "পুনরায় অর্ডারের সীমা")}
@@ -231,7 +251,13 @@ export function FirstStock({
               </label>
               <label>
                 {labels[1]}
-                <select value={product.id} onChange={(e) => setProductId(e.target.value)}>
+                <select
+                  value={product.id}
+                  onChange={(e) => {
+                    setQty("");
+                    setProductId(e.target.value);
+                  }}
+                >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.sku} · {p.name}
@@ -239,17 +265,7 @@ export function FirstStock({
                   ))}
                 </select>
               </label>
-              <label>
-                {tr("Quantity", "পরিমাণ")} ({product.unit})
-                <input
-                  required
-                  inputMode="numeric"
-                  pattern="[0-9০-৯]+"
-                  value={qty}
-                  onChange={(e) => setQty(e.target.value)}
-                  placeholder="0"
-                />
-              </label>
+              <QuantityField key={product.id} unit={product.unit} value={qty} change={setQty} />
               <p role="status" className="self-end rounded-lg bg-[var(--surface-tint)] p-3 text-sm">
                 {validQty ? (
                   <>

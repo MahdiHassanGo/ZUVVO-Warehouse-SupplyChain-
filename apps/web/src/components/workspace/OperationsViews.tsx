@@ -8,6 +8,7 @@ import { PhysicsButton } from "@/components/motion/effects";
 import { PrintMemoModal, type PrintableMemoData } from "./PrintMemoModal";
 import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
+import { QuantityField } from "./Materials";
 import { useLang } from "./i18n";
 import type {
   AuthMe,
@@ -469,7 +470,10 @@ export function InventoryTransfersView({
 }) {
   const [adjProd, setAdjProd] = useState("");
   const [adjWh, setAdjWh] = useState("");
-  const [adjDelta, setAdjDelta] = useState("10");
+  const [adjDelta, setAdjDelta] = useState("");
+  const [entry,setEntry]=useState(0);
+  const [adjusting,setAdjusting]=useState(false);
+  const adjusted=products.find(p=>p.id===adjProd)??products[0];
   const [trfProd, setTrfProd] = useState("");
   const [fromWh, setFromWh] = useState("");
   const [toWh, setToWh] = useState("");
@@ -479,6 +483,8 @@ export function InventoryTransfersView({
 
   async function adjustStock(e: React.FormEvent) {
     e.preventDefault();
+    if(adjusting||!Number.isInteger(Number(adjDelta))||!Number(adjDelta))return;
+    setAdjusting(true);
     try {
       await apiFetch("/api/inventory/adjust", {
         method: "POST",
@@ -490,10 +496,10 @@ export function InventoryTransfersView({
         }),
       });
       await onReload();
-      onNotify("Stock balance adjusted.");
+      setEntry(n=>n+1);setAdjDelta("");onNotify(tr("Stock updated.","মজুদ হালনাগাদ হয়েছে।"));
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Adjustment failed");
-    }
+    }finally{setAdjusting(false)}
   }
 
   async function runTransfer(e: React.FormEvent) {
@@ -525,7 +531,7 @@ export function InventoryTransfersView({
           <div className="grid gap-2 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs text-[var(--ink-secondary)]">{profile.terms.itemSingular}</label>
-              <select value={adjProd || products[0]?.id || ""} onChange={(e) => setAdjProd(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm">
+              <select value={adjProd || products[0]?.id || ""} onChange={(e) => {setAdjProd(e.target.value);setAdjDelta("")}} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm">
                 {products.length === 0 ? <option value="">{tr("No items yet", "কোনো পণ্য নেই")}</option> : products.map((p) => <option key={p.id} value={p.id}>{p.sku} · {p.name}</option>)}
               </select>
             </div>
@@ -535,12 +541,9 @@ export function InventoryTransfersView({
                 {warehouses.length === 0 ? <option value="">{tr("No sites yet", "কোনো গুদাম নেই")}</option> : warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}
               </select>
             </div>
-            <div>
-              <label className="mb-1 block text-xs text-[var(--ink-secondary)]">{tx("Quantity Change")}</label>
-              <input type="number" value={adjDelta} onChange={(e) => setAdjDelta(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-mono" />
-            </div>
+            <QuantityField key={adjusted?.id+"-"+entry} unit={adjusted?.unit||"pcs"} value={adjDelta} change={setAdjDelta} signed/>
           </div>
-          <PhysicsButton type="submit" disabled={!products.length || !warehouses.length}>{tx("Apply Adjustment")}</PhysicsButton>
+          <PhysicsButton type="submit" disabled={adjusting||!Number(adjDelta)||!products.length || !warehouses.length}>{tx("Apply Adjustment")}</PhysicsButton>
         </form>
 
         <form onSubmit={runTransfer} className="space-y-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4">
@@ -549,7 +552,7 @@ export function InventoryTransfersView({
             <div>
               <label className="mb-1 block text-xs text-[var(--ink-secondary)]">{profile.terms.itemSingular}</label>
               <select value={trfProd || products[0]?.id || ""} onChange={(e) => setTrfProd(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm">
-                {products.length === 0 ? <option value="">{tr("No items yet", "কোনো পণ্য নেই")}</option> : products.map((p) => <option key={p.id} value={p.id}>{p.sku}</option>)}
+                {products.length === 0 ? <option value="">{tr("No items yet", "কোনো পণ্য নেই")}</option> : products.map((p) => <option key={p.id} value={p.id}>{p.sku} · {p.name} ({p.unit})</option>)}
               </select>
             </div>
             <div>
@@ -649,7 +652,10 @@ export function DispatchReportsView({
   const [customerId, setCustomerId] = useState("");
   const [customer, setCustomer] = useState("");
   const [destination, setDestination] = useState("");
-  const [qty, setQty] = useState("5");
+  const [qty, setQty] = useState("");
+  const [entry,setEntry]=useState(0);
+  const [sending,setSending]=useState(false);
+  const shipped=products.find(p=>p.id===prodId)??products[0];
   const [editingDisp, setEditingDisp] = useState<DispatchRow | null>(null);
   const [editDest, setEditDest] = useState("");
   const [editNotes, setEditNotes] = useState("");
@@ -665,6 +671,8 @@ export function DispatchReportsView({
 
   async function createDispatch(e: React.FormEvent) {
     e.preventDefault();
+    if(sending||Number(qty)<=0)return;
+    setSending(true);
     const picked = customers.find((c) => c.id === customerId);
     try {
       await apiFetch("/api/dispatches", {
@@ -681,10 +689,10 @@ export function DispatchReportsView({
       setCustomer("");
       setDestination("");
       await onReload();
-      onNotify("Dispatch recorded and stock deducted.");
+      setEntry(n=>n+1);setQty("");onNotify(tr("Dispatch recorded and stock deducted.","ডেলিভারি সংরক্ষিত হয়েছে এবং মজুদ কমেছে।"));
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Dispatch failed");
-    }
+    }finally{setSending(false)}
   }
 
   async function saveDispEdit(e: React.FormEvent) {
@@ -747,8 +755,8 @@ export function DispatchReportsView({
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">2. {profile.terms.itemSingular}</label>
-          <select value={prodId || products[0]?.id || ""} onChange={(e) => setProdId(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm">
-            {products.length === 0 ? <option value="">{tr("No items yet", "কোনো পণ্য নেই")}</option> : products.map((p) => <option key={p.id} value={p.id}>{p.sku}</option>)}
+          <select value={prodId || products[0]?.id || ""} onChange={(e) => {setProdId(e.target.value);setQty("")}} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm">
+            {products.length === 0 ? <option value="">{tr("No items yet", "কোনো পণ্য নেই")}</option> : products.map((p) => <option key={p.id} value={p.id}>{p.sku} · {p.name} ({p.unit})</option>)}
           </select>
         </div>
         {customers.length > 0 && (
@@ -780,11 +788,8 @@ export function DispatchReportsView({
           <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">{tx("Delivery Destination")}</label>
           <input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder={profile.examples.destination} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm" />
         </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">{tx("Quantity")}</label>
-          <input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-mono" />
-        </div>
-        <PhysicsButton type="submit" disabled={!warehouses.length || !products.length}>
+        <QuantityField key={shipped?.id+"-"+entry} unit={shipped?.unit||"pcs"} value={qty} change={setQty}/>
+        <PhysicsButton type="submit" disabled={sending||!(Number(qty)>0)||!warehouses.length || !products.length}>
           <Truck className="h-4 w-4" /> {tx("Dispatch")}
         </PhysicsButton>
       </form>

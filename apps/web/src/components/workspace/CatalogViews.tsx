@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { PhysicsButton } from "@/components/motion/effects";
 import { SectionPageHeader } from "./SectionGuide";
 import { formatAttributeEntries, getIndustryProfile } from "./industryProfiles";
+import { MaterialPresets,isDepot } from "./Materials";
 import { useLang } from "./i18n";
 import type { AuthMe, ProductRow, SupplierRow, WarehouseRow } from "./types";
 
@@ -66,7 +67,7 @@ export function ProductsView({
       setSku("");
       setName("");
       await onReload();
-      onNotify("Product SKU added.");
+      onNotify(tr("Product saved. Add its quantity in inventory.","পণ্য সংরক্ষিত হয়েছে। মজুদে পরিমাণ যোগ করুন।"));
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Failed to create product");
     } finally {
@@ -109,6 +110,9 @@ export function ProductsView({
         onSubmit={handleCreate}
         className="grid gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-2 lg:grid-cols-8 items-end"
       >
+        {isDepot(me?.tenant.industry)&&<MaterialPresets choose={item=>{
+          setSku(item.sku);setName(item.name);setCategory(item.category);setUnit(item.unit);setCostPrice("");setSell("");setReorderPoint("0");
+        }}/>}
         <div>
           <label className="mb-1 block text-xs text-[var(--ink-secondary)]">{profile.terms.itemCodeLabel}</label>
           <input required value={sku} onChange={(e) => setSku(e.target.value)} placeholder={profile.examples.sku} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-mono" />
@@ -142,6 +146,7 @@ export function ProductsView({
         </PhysicsButton>
       </form>
 
+      {isDepot(me?.tenant.industry)&&products.length>0&&me?.tenant.enabled_modules.includes("inventory")&&<button className="cursor-pointer text-sm font-semibold text-[var(--accent)] underline" onClick={()=>onNavigate?.("inventory")}>{tr("Enter stock for a material","পণ্যের মজুদ লিখুন")}</button>}
       <div className="overflow-x-auto rounded-[14px] border border-[var(--border)] bg-[var(--surface)]">
         <table className="w-full text-left text-sm">
           <thead>

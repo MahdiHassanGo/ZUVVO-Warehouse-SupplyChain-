@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import {motion,useReducedMotion} from "motion/react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Boxes,
   Check,
   Database,
   FileSpreadsheet,
-  GitCompareArrows,
+  RotateCcw,
   Layers,
   LayoutDashboard,
   Lock,
@@ -18,7 +19,6 @@ import {
   ShieldCheck,
   Sparkles,
   Truck,
-  Users,
   Warehouse,
   X,
 } from "lucide-react";
@@ -31,17 +31,6 @@ import {
   PhysicsButton,
   Tilt3DCard,
 } from "@/components/motion/effects";
-
-const CONNECTED_FLOW = [
-  { key: "inventory", label: "Inventory", icon: Boxes, note: "Real-time on-hand & reserved stock per bin" },
-  { key: "warehouses", label: "Warehouses", icon: Warehouse, note: "Multi-site zones, aisles & rack coordinates" },
-  { key: "suppliers", label: "Suppliers", icon: Users, note: "Lead-time tracking & reliability scoring" },
-  { key: "procurement", label: "Procurement", icon: FileSpreadsheet, note: "Draft, ordered & partial purchase orders" },
-  { key: "receiving", label: "Receiving", icon: PackageCheck, note: "Atomic inbound verification against PO lines" },
-  { key: "transfers", label: "Transfers", icon: GitCompareArrows, note: "Balanced inter-warehouse debit & credit" },
-  { key: "dispatch", label: "Dispatch", icon: Truck, note: "Outbound stock validation before shipment" },
-  { key: "ai", label: "AI Intelligence", icon: Layers, note: "Bangla/English mapping & reorder alerts" },
-];
 
 const EXCEL_DEMOS = {
   mixed: {
@@ -188,7 +177,10 @@ export function ZuvvoHomepage() {
     setIsLoggedIn(false);
     setMobileOpen(false);
   }
-  const [activeFlow, setActiveFlow] = useState(0);
+  const reduced=useReducedMotion();
+  const [sent,setSent]=useState(false);
+  const [loaded,setLoaded]=useState(false);
+  const [run,setRun]=useState(0);
   const [excelTab, setExcelTab] = useState<keyof typeof EXCEL_DEMOS>("mixed");
   const [excelView, setExcelView] = useState<"before" | "after">("after");
   const [previewHub, setPreviewHub] = useState<"dhaka" | "ctg">("dhaka");
@@ -295,20 +287,49 @@ export function ZuvvoHomepage() {
         )}
       </header>
 
-      <section className="stock-hero text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[.94fr_1.06fr] lg:py-28">
-          <div>
-            <p className="flex items-center gap-3 text-xs font-semibold tracking-[.14em] text-[#c5ceff]"><Boxes size={19}/> INVENTORY MANAGEMENT</p>
-            <h1 className="mt-6 text-[clamp(2rem,4.7vw,4.1rem)] leading-[1.08] font-semibold tracking-[-.055em]">Know your stock.<br/><span className="text-[#bfbeff]">See what to order.</span></h1>
-            <p className="mt-6 max-w-md text-lg leading-8 text-[#d9e1ff]">Track products across shops and warehouses. Enter stock by hand or bring your own Bangla or English spreadsheet.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-6 text-sm font-semibold">
-              <Link href={isLoggedIn ? "/app" : "/register"} className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-4 text-[#00105b] hover:bg-indigo-100">
+      <section className="yard-hero overflow-hidden text-white">
+        <div className="mx-auto grid max-w-[1360px] items-center gap-4 px-5 py-7 sm:py-12 sm:px-10 lg:grid-cols-[.86fr_1.14fr] lg:py-16 xl:px-14">
+          <div className="relative z-10">
+            <p className="flex items-center gap-3 text-xs font-semibold tracking-[.16em] text-[#80f0d5]"><span className="h-px w-8 bg-current"/> STOCK &amp; DELIVERY</p>
+            <h1 className="mt-4 sm:mt-6 text-[clamp(2.8rem,5.35vw,4.95rem)] font-semibold leading-[1.035] tracking-[-.058em]">From your yard<br/>to the <span className="text-[#80f0d5]">job site.</span></h1>
+            <p className="mt-4 sm:mt-6 max-w-md text-base leading-7 text-[#d6def6] sm:text-lg sm:leading-8">Track every bag, kilo and box. Record deliveries, print memos and see what’s left across your shops and warehouses.</p>
+            <div className="mt-5 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold">
+              <Link href={isLoggedIn ? "/app" : "/register"} className="inline-flex items-center gap-2 sm:gap-3 rounded-xl bg-[#83f1d8] px-3 sm:px-5 py-4 text-[#081644] transition-colors hover:bg-white">
                 {isLoggedIn ? "Open dashboard" : "Set up my business"} <ArrowRight size={17}/>
               </Link>
-              <a href="#ai-excel" className="inline-flex items-center gap-2 hover:underline">Preview import <FileSpreadsheet size={17}/></a>
+              <a href="#ai-excel" className="inline-flex items-center gap-2 hover:underline"><FileSpreadsheet size={17}/> Preview import</a>
+            </div>
+            <p className="mt-4 sm:mt-6 text-xs sm:text-sm text-[#b9c7e5]">English &amp; বাংলা · Start by hand or import Excel</p>
+          </div>
+          <div id="dashboard-showcase" className="relative min-w-0">
+            <div className="relative aspect-[1152/880] drop-shadow-[0_24px_24px_rgba(0,5,27,.32)]">
+              <Image src="/depot.webp" alt={sent?"ZUVVO depot after dispatch":"A ZUVVO depot with a truck carrying 20 cement bags beside bundled steel rods"} fill priority unoptimized className={loaded&&sent?"invisible":""}/>
+              {sent&&<Image key={run} src={reduced?"/depot-empty.webp":"/dispatch.webp?run="+run} alt="" fill unoptimized loading="eager" onLoad={()=>setLoaded(true)} onError={()=>setLoaded(false)} className={loaded?"":"invisible"}/>}
+              <div className="absolute left-0 top-[17%] rounded-xl bg-white px-3 py-2 text-xs font-medium text-[#0a2046] shadow-xl sm:px-4 sm:py-3 sm:text-sm">
+                <div className="flex items-center gap-2"><span className={`size-2 rounded-full ${sent?"bg-amber-500":"bg-emerald-500"}`}/> Cement · 50 kg</div>
+                <motion.div key={String(sent)} initial={reduced?false:{y:4}} animate={{y:0}} className="mt-1 text-base font-bold tabular-nums sm:text-xl">{sent?"100":"120"} bags</motion.div>
+              </div>
+            </div>
+            <div className="relative mx-auto mt-2 flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/20 bg-[#122957]/95 p-3 shadow-xl sm:px-5">
+              <div aria-live="polite">
+                <p className="text-[11px] uppercase tracking-[.12em] text-[#adbfdf]">Delivery demo</p>
+                <p className="mt-1 text-sm font-medium">{sent?"20 sent · 100 left":"20 bags ready to go"}</p>
+              </div>
+              <button type="button" onClick={()=>{setLoaded(false);setRun(n=>n+1);setSent(!sent)}} className="flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-3 text-sm font-semibold text-[#101e5e] hover:bg-[#d5fff5]">
+                {sent?<RotateCcw size={17}/>:<Truck size={18}/>}{sent?"Reset demo":"Send truck"}
+              </button>
             </div>
           </div>
-          <div id="dashboard-showcase" className="min-w-0 rounded-[22px] border border-white/25 bg-white/10 p-2 shadow-2xl sm:p-3">
+        </div>
+      </section>
+
+      <section id="product" className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-16 sm:px-10 lg:grid-cols-[.8fr_1.2fr]">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#475499]">Stock by location</p>
+          <h2 className="mt-4 text-4xl font-semibold tracking-tight">What’s running low?</h2>
+          <p className="mt-4 max-w-sm leading-7 text-[#344463]">Switch between two sample warehouses to compare stock levels and see which items need a reorder.</p>
+        </div>
+        <div className="min-w-0 rounded-2xl border border-[#00105b]/10 bg-white shadow-sm">
             <div className="rounded-[14px] bg-white p-4 text-[#111d50] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-semibold"><LayoutDashboard size={17}/> Stock overview</div>
@@ -345,52 +366,6 @@ export function ZuvvoHomepage() {
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 3. Product Overview */}
-      <section id="product" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
-        <ClipReveal>
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs text-[#6061B6]">How stock moves</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Follow stock from purchase to delivery
-            </h2>
-            <p className="mt-3 text-base text-[#00105B]/75">
-              Choose a step to see what your team can track.
-            </p>
-          </div>
-        </ClipReveal>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CONNECTED_FLOW.map((node, index) => {
-            const Icon = node.icon;
-            const active = activeFlow === index;
-            return (
-              <button
-                key={node.key}
-                type="button"
-                onClick={() => setActiveFlow(index)}
-                className={`text-left rounded-[14px] border p-5 transition-colors cursor-pointer ${
-                  active
-                    ? "border-[#00105B] bg-[#00105B] text-[#FCF9EC]"
-                    : "border-[#00105B]/12 bg-white text-[#00105B] hover:border-[#6061B6]"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <Icon className={`h-5 w-5 ${active ? "text-[#C9B5E0]" : "text-[#6061B6]"}`} strokeWidth={1.5} />
-                  <span className={`font-mono text-xs tabular-nums ${active ? "text-[#C9B5E0]" : "text-[#00105B]/45"}`}>
-                    0{index + 1}
-                  </span>
-                </div>
-                <div className="mt-4 text-base font-medium">{node.label}</div>
-                <p className={`mt-1.5 text-sm leading-5 ${active ? "text-[#FCF9EC]/80" : "text-[#00105B]/70"}`}>
-                  {node.note}
-                </p>
-              </button>
-            );
-          })}
-        </div>
       </section>
 
       {/* 4. AI-Powered Data Understanding */}
@@ -400,10 +375,10 @@ export function ZuvvoHomepage() {
             <div className="max-w-2xl">
               <p className="font-mono text-xs text-[#6061B6]">AI-powered Excel &amp; CSV understanding</p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Upload Bangla, English, or mixed sheets. Approve before write.
+                Check your spreadsheet before importing.
               </h2>
               <p className="mt-3 text-base text-[#00105B]/75">
-                Excel Upload → AI Understanding → Data Mapping → Validation → Organized Database. AI never writes directly to production tables without human sign-off.
+                Preview how Bangla and English columns match your catalog. Approve the rows before they change your stock.
               </p>
             </div>
 
@@ -717,7 +692,7 @@ export function ZuvvoHomepage() {
             <h3 className="text-lg font-semibold">Explore before you sign up</h3>
             <p className="mt-2 text-sm text-indigo-100">Switch between two sample warehouses or review how spreadsheet columns match your inventory fields.</p>
             <div className="mt-5 flex flex-wrap gap-5 text-sm underline">
-              <a href="#dashboard-showcase">View stock overview</a>
+              <a href="#product">View stock overview</a>
               <a href="#ai-excel">Preview an import</a>
             </div>
           </div>

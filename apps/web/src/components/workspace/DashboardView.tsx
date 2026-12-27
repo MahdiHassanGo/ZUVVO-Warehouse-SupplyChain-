@@ -8,6 +8,7 @@ import { PhysicsButton, CursorRevealCard } from "@/components/motion/effects";
 import { FirstStock } from "./FirstStock";
 import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
+import { isDepot } from "./Materials";
 import { useLang } from "./i18n";
 import type { AuthMe, DashboardMetrics, ProductRow, WarehouseRow, WidgetConfig } from "./types";
 
@@ -94,6 +95,17 @@ export function DashboardView({
     metrics.recent_movements.length === 1 && metrics.recent_movements[0].note === "Opening stock"
       ? metrics.recent_movements[0]
       : null;
+  const totals = new Map<string, number>();
+  for (const item of products) {
+    const unit = item.unit.trim() || tr("units", "একক");
+    totals.set(unit, (totals.get(unit) || 0) + item.total_stock);
+  }
+  const showUnit = (unit: string | undefined, value: number) =>
+    unit === "bag" ? tr(Math.abs(value) === 1 ? "bag" : "bags", "বস্তা") : unit === "kg" ? tr("kg", "কেজি") : unit;
+  const unitTotals = Array.from(
+    totals,
+    ([unit, value]) => num(value.toLocaleString("en-US")) + " " + showUnit(unit, value),
+  );
   const kpiCards = [
     {
       id: "kpi_skus",
@@ -106,11 +118,11 @@ export function DashboardView({
     },
     {
       id: "kpi_stock",
-      label: tx("Total Available Stock Units"),
-      value: num(metrics.kpis.total_units.toLocaleString()),
+      label: tr("Stock by unit", "একক অনুযায়ী মজুদ"),
+      value: unitTotals.length ? unitTotals.join(" · ") : num(metrics.kpis.total_units.toLocaleString()),
       meta: tr(
-        `Stock at cost · ${me.tenant.currency||"USD"} ${metrics.kpis.inventory_value.toLocaleString()}`,
-        `ক্রয়মূল্য · ${me.tenant.currency||"USD"} ${num(metrics.kpis.inventory_value.toLocaleString())}`,
+        `Stock at cost · ${me.tenant.currency || "USD"} ${metrics.kpis.inventory_value.toLocaleString()}`,
+        `ক্রয়মূল্য · ${me.tenant.currency || "USD"} ${num(metrics.kpis.inventory_value.toLocaleString())}`,
       ),
     },
     {
@@ -130,7 +142,12 @@ export function DashboardView({
     },
   ].filter((c) => isEnabled(c.id));
 
-  const maxAbsDelta = Math.max(1, ...metrics.recent_movements.map((m) => Math.abs(m.qty_delta)));
+  const units = new Map(products.map((p) => [p.sku, p.unit]));
+  const maxChange = new Map<string, number>();
+  for (const m of metrics.recent_movements.slice(0, 7)) {
+    const key = units.get(m.sku) || m.sku;
+    maxChange.set(key, Math.max(maxChange.get(key) || 1, Math.abs(m.qty_delta)));
+  }
 
   return (
     <div className="space-y-6">
@@ -225,7 +242,8 @@ export function DashboardView({
           <div className="min-w-0 break-words">
             <h2 className="font-semibold">{tr("Opening stock recorded", "প্রারম্ভিক মজুদ সংরক্ষিত হয়েছে")}</h2>
             <p className="mt-1 text-sm">
-              {first.sku} · {tr("On hand", "মজুদ")} {num(first.balance_after)}
+              {first.sku} · {tr("On hand", "মজুদ")} {num(first.balance_after)}{" "}
+              {products.find((p) => p.sku === first.sku)?.unit}
             </p>
           </div>
           <div className="flex flex-wrap gap-4 text-sm font-medium">
@@ -241,6 +259,32 @@ export function DashboardView({
         </div>
       )}
 
+      {isDepot(me.tenant.industry) && !starting && (
+        <div className="flex flex-wrap gap-3 text-sm font-semibold">
+          <button
+            className="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+            onClick={() => onNavigate("products")}
+          >
+            {tr("Add cement or rods", "সিমেন্ট বা রড যোগ করুন")}
+          </button>
+          {enabled.has("inventory") && (
+            <button
+              className="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+              onClick={() => onNavigate("inventory")}
+            >
+              {tr("Update stock", "মজুদ পরিবর্তন")}
+            </button>
+          )}
+          {enabled.has("dispatch") && (
+            <button
+              className="cursor-pointer rounded-lg bg-[#4349af] px-4 py-3 text-white"
+              onClick={() => onNavigate("reports")}
+            >
+              {tr("Record delivery", "ডেলিভারি লিখুন")}
+            </button>
+          )}
+        </div>
+      )}
       {/* KPI Row */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {kpiCards.map((card) => (
@@ -282,8 +326,11 @@ export function DashboardView({
             ) : (
               <div className="mt-5 space-y-2.5">
                 {metrics.recent_movements.slice(0, 7).map((mov) => {
+                  const unit = units.get(mov.sku);
+                  const maxAbsDelta = maxChange.get(unit || mov.sku) || 1;
                   const pct = Math.max(0, Math.round((Math.abs(mov.qty_delta) / maxAbsDelta) * 100));
                   const positive = mov.qty_delta >= 0;
+
                   return (
                     <div key={mov.id} className="grid grid-cols-12 items-center gap-3 text-xs">
                       <div className="col-span-3 truncate font-mono">{mov.sku}</div>
@@ -297,10 +344,11 @@ export function DashboardView({
                         />
                       </div>
                       <div className="col-span-4 text-right tabular-nums break-words">
-                        {positive ? `+${num(mov.qty_delta)}` : num(mov.qty_delta)} ·{" "}
+                        {positive ? `+${num(mov.qty_delta)}` : num(mov.qty_delta)} {showUnit(unit, mov.qty_delta)}{" "}
+                        ·{" "}
                         {mov.note === "Opening stock" ? tr("Opening stock", "প্রারম্ভিক মজুদ") : mov.movement_type}
                         <div className="text-[var(--ink-muted)]">
-                          {tr("Balance", "ব্যালেন্স")} {num(mov.balance_after)}
+                          {tr("Balance", "ব্যালেন্স")} {num(mov.balance_after)} {showUnit(unit, mov.balance_after)}
                         </div>
                       </div>
                     </div>
@@ -340,7 +388,7 @@ export function DashboardView({
                     </div>
                     <div className="text-right font-mono tabular-nums">
                       <div className="font-medium text-[#B4232C]">
-                        {tr(`${item.on_hand} on hand`, `${num(item.on_hand)} মজুদ`)}
+                        {num(item.on_hand)} {products.find((p) => p.id === item.product_id)?.unit}
                       </div>
                       <div className="text-[var(--ink-muted)]">
                         {tr(`min ${item.reorder_point}`, `সর্বনিম্ন ${num(item.reorder_point)}`)}
