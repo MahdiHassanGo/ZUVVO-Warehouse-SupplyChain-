@@ -30,6 +30,8 @@ export type AuthMe = {
     slug: string;
     industry: string;
     enabled_modules: string[];
+    currency?: string;
+    product_fields?: string[];
     corporate_mode?: boolean;
     corporate_mode_enabled_at?: string | null;
     subscription_tier?: string;

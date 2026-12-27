@@ -31,18 +31,22 @@ export function ProductsView({
   const [category, setCategory] = useState(profile.examples.category);
   const [unit, setUnit] = useState(profile.examples.unit);
   const [reorderPoint, setReorderPoint] = useState("20");
+  const extraFields = ["barcode", ...(me?.tenant.product_fields||[]).filter(k=>k.toLowerCase()!=="barcode")];
+  const [sell,setSell]=useState("");
   const [costPrice, setCostPrice] = useState("0");
   const [saving, setSaving] = useState(false);
 
   const filtered = products.filter(
     (p) =>
-      p.sku.toLowerCase().includes(query.toLowerCase()) ||
+      p.sku.toLowerCase().includes(query.toLowerCase()) || String(p.attributes?.barcode||"").includes(query) ||
       p.name.toLowerCase().includes(query.toLowerCase()) ||
       p.category.toLowerCase().includes(query.toLowerCase())
   );
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    const form=e.currentTarget as HTMLFormElement;
+    const fields=new FormData(form);
     setSaving(true);
     try {
       await apiFetch("/api/products", {
@@ -54,9 +58,11 @@ export function ProductsView({
           unit,
           reorder_point: Number(reorderPoint) || 0,
           cost_price: Number(costPrice) || 0,
-          selling_price: 0,
+          selling_price: Number(sell),
+          attributes:Object.fromEntries(extraFields.map((key,i)=>[key,String(fields.get("attr"+i)||"").trim()]).filter(([,v])=>v)),
         }),
       });
+      form.reset();setSell("");
       setSku("");
       setName("");
       await onReload();
@@ -127,6 +133,10 @@ export function ProductsView({
           <label className="mb-1 block text-xs text-[var(--ink-secondary)]">{tx("Cost Price")}</label>
           <input type="number" min="0" step="0.01" value={costPrice} onChange={(e) => setCostPrice(e.target.value)} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-mono" />
         </div>
+        <label className="grid gap-1 text-xs">{tr("Selling price","বিক্রয় মূল্য")} ({me?.tenant.currency||"USD"})
+          <input type="number" min="0" step="0.01" value={sell} onChange={e=>setSell(e.target.value)} className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm"/>
+        </label>
+        {extraFields.map((key,i)=><label key={key} className="grid gap-1 text-xs sm:col-span-2">{key==="barcode"?tr("Barcode (optional)","বারকোড (ঐচ্ছিক)"):key}<input name={"attr"+i} className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm"/></label>)}
         <PhysicsButton type="submit" disabled={saving}>
           <Plus className="h-4 w-4" /> {tx("Add Item")}
         </PhysicsButton>
@@ -163,7 +173,7 @@ export function ProductsView({
                   <td className="px-4 py-3 text-xs text-[var(--ink-secondary)]">{p.category}</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums">{num(p.total_stock)} {p.unit}</td>
                   <td className="px-4 py-3 text-right font-mono tabular-nums">{num(p.reorder_point)}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums">${num(p.cost_price.toFixed(2))}</td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums">{me?.tenant.currency||"USD"} {num(p.cost_price.toFixed(2))}</td>
                   <td className="px-4 py-3 text-xs">
                     {attrs.length === 0 ? (
                       <span className="text-[var(--ink-muted)]">—</span>

@@ -5,15 +5,11 @@ import { SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
 import { PhysicsButton, CursorRevealCard } from "@/components/motion/effects";
+import { FirstStock } from "./FirstStock";
 import { SectionPageHeader } from "./SectionGuide";
 import { getIndustryProfile } from "./industryProfiles";
 import { useLang } from "./i18n";
-import type {
-  AuthMe,
-  DashboardMetrics,
-  ProductRow,
-  WidgetConfig,
-} from "./types";
+import type { AuthMe, DashboardMetrics, ProductRow, WarehouseRow, WidgetConfig } from "./types";
 
 const DEFAULT_WIDGETS: WidgetConfig[] = [
   { id: "kpi_skus", title: "Total Tracked Items", size: "sm", enabled: true },
@@ -26,6 +22,7 @@ const DEFAULT_WIDGETS: WidgetConfig[] = [
 
 export function DashboardView({
   me,
+  warehouses,
   metrics,
   products = [],
   widgets,
@@ -35,13 +32,14 @@ export function DashboardView({
   onNavigate,
   onNotify,
 }: {
-  me?: AuthMe;
+  me: AuthMe;
+  warehouses: WarehouseRow[];
   metrics: DashboardMetrics | null;
   products?: ProductRow[];
   widgets: WidgetConfig[];
   theme: "cream" | "navy";
   onSaveConfig: (next: WidgetConfig[]) => Promise<void>;
-  onReload?: () => Promise<void>;
+  onReload: () => Promise<void>;
   onNavigate: (tab: string) => void;
   onNotify: (msg: string) => void;
 }) {
@@ -77,22 +75,33 @@ export function DashboardView({
 
   if (!metrics) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-28 animate-pulse rounded-[14px] border border-[var(--border)] bg-[var(--surface)]" />
+          <div
+            key={n}
+            className="h-28 animate-pulse rounded-[14px] border border-[var(--border)] bg-[var(--surface)]"
+          />
         ))}
       </div>
     );
   }
 
+  const enabled = new Set(me.tenant.enabled_modules);
+  const owner = me.user.is_root_admin || me.user.role === "owner";
+  const starting = owner && !metrics.recent_movements.length && !metrics.kpis.total_units;
+  const guided = starting && enabled.has("warehouses") && enabled.has("inventory");
+  const first =
+    metrics.recent_movements.length === 1 && metrics.recent_movements[0].note === "Opening stock"
+      ? metrics.recent_movements[0]
+      : null;
   const kpiCards = [
     {
       id: "kpi_skus",
       label: profile.terms.itemPlural,
       value: num(metrics.kpis.total_skus.toLocaleString()),
       meta: tr(
-        `${metrics.kpis.total_warehouses} ${profile.terms.warehousePlural.toLowerCase()} active`,
-        `${num(metrics.kpis.total_warehouses)}টি ${profile.terms.warehousePlural} চালু আছে`
+        `Storage sites · ${metrics.kpis.total_warehouses}`,
+        `${num(metrics.kpis.total_warehouses)}টি ${profile.terms.warehousePlural} চালু আছে`,
       ),
     },
     {
@@ -100,8 +109,8 @@ export function DashboardView({
       label: tx("Total Available Stock Units"),
       value: num(metrics.kpis.total_units.toLocaleString()),
       meta: tr(
-        `Estimated value $${metrics.kpis.inventory_value.toLocaleString()}`,
-        `আনুমানিক মূল্য $${num(metrics.kpis.inventory_value.toLocaleString())}`
+        `Stock at cost · ${me.tenant.currency||"USD"} ${metrics.kpis.inventory_value.toLocaleString()}`,
+        `ক্রয়মূল্য · ${me.tenant.currency||"USD"} ${num(metrics.kpis.inventory_value.toLocaleString())}`,
       ),
     },
     {
@@ -116,7 +125,7 @@ export function DashboardView({
       value: num(metrics.kpis.open_purchase_orders.toLocaleString()),
       meta: tr(
         `${metrics.kpis.total_dispatches} ${profile.terms.customerSingular.toLowerCase()} dispatches recorded`,
-        `${num(metrics.kpis.total_dispatches)}টি ${profile.terms.customerSingular} ডেলিভারি রেকর্ড হয়েছে`
+        `${num(metrics.kpis.total_dispatches)}টি ${profile.terms.customerSingular} ডেলিভারি রেকর্ড হয়েছে`,
       ),
     },
   ].filter((c) => isEnabled(c.id));
@@ -128,26 +137,38 @@ export function DashboardView({
       <SectionPageHeader
         profile={profile}
         section="dashboard"
+        title={tr("Stock overview", "মজুদের সারসংক্ষেপ")}
+        subtitle={
+          starting
+            ? tr("Start with your own records.", "নিজের তথ্য দিয়ে শুরু করুন।")
+            : tr("Current inventory across all sites.", "সব স্থানের বর্তমান মজুদ।")
+        }
         onReload={onReload}
         onNotify={onNotify}
         onNavigate={onNavigate}
         actions={
-          <>
-            <PhysicsButton variant="ghost" onClick={applyAiRecommendation} disabled={aiBusy}>
-              <Sparkles className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.5} />
-              {aiBusy ? tx("Analyzing...") : tx("AI Tailor Layout")}
-            </PhysicsButton>
-            <PhysicsButton variant="ghost" onClick={() => setEditing((v) => !v)}>
-              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
-              {editing ? tx("Done") : tx("Customize Cards")}
-            </PhysicsButton>
-          </>
+          !starting && (
+            <>
+              {enabled.has("ai_insights") && !starting && (
+                <PhysicsButton variant="ghost" onClick={applyAiRecommendation} disabled={aiBusy}>
+                  <Sparkles className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.5} />
+                  {aiBusy ? tx("Analyzing...") : tx("AI Tailor Layout")}
+                </PhysicsButton>
+              )}
+              <PhysicsButton variant="ghost" onClick={() => setEditing((v) => !v)}>
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
+                {editing ? tx("Done") : tx("Customize Cards")}
+              </PhysicsButton>
+            </>
+          )
         }
       />
 
       {editing && (
         <div className="rounded-[14px] border border-[var(--border-strong)] bg-[var(--surface)] p-4">
-          <div className="text-xs font-medium text-[var(--ink-secondary)]">{tx("Toggle visible dashboard widgets")}</div>
+          <div className="text-xs font-medium text-[var(--ink-secondary)]">
+            {tx("Toggle visible dashboard widgets")}
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {activeWidgets.map((w) => (
               <button
@@ -167,16 +188,69 @@ export function DashboardView({
         </div>
       )}
 
+      {guided && (
+        <FirstStock
+          tenant={me.tenant}
+          examples={profile.examples}
+          products={products}
+          warehouses={warehouses}
+          reload={onReload}
+          navigate={onNavigate}
+        />
+      )}
+      {starting && !guided && (
+        <div className="flex flex-wrap gap-4 text-sm">
+          <button className="cursor-pointer underline" onClick={() => onNavigate("products")}>
+            {tr("Add products", "পণ্য যোগ করুন")}
+          </button>
+          {enabled.has("ai_import") && (
+            <button className="cursor-pointer underline" onClick={() => onNavigate("imports")}>
+              {tr("Import a spreadsheet", "স্প্রেডশিট আপলোড করুন")}
+            </button>
+          )}
+          <button className="cursor-pointer underline" onClick={() => onNavigate("settings")}>
+            {tr(
+              "Enable storage sites and inventory for guided entry",
+              "নির্দেশনাসহ এন্ট্রির জন্য গুদাম ও মজুদ চালু করুন",
+            )}
+          </button>
+        </div>
+      )}
+
+      {first && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-lavender)] p-5"
+        >
+          <div className="min-w-0 break-words">
+            <h2 className="font-semibold">{tr("Opening stock recorded", "প্রারম্ভিক মজুদ সংরক্ষিত হয়েছে")}</h2>
+            <p className="mt-1 text-sm">
+              {first.sku} · {tr("On hand", "মজুদ")} {num(first.balance_after)}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm font-medium">
+            <button className="cursor-pointer underline" onClick={() => onNavigate("products")}>
+              {tr("Add another product", "আরও পণ্য যোগ করুন")}
+            </button>
+            {enabled.has("inventory") && (
+              <button className="cursor-pointer underline" onClick={() => onNavigate("inventory")}>
+                {tr("View inventory", "মজুদ দেখুন")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* KPI Row */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {kpiCards.map((card) => (
           <CursorRevealCard
             key={card.id}
             dark={theme === "navy"}
-            className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5"
+            className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"
           >
             <div className="text-xs text-[var(--ink-secondary)]">{card.label}</div>
-            <div className="mt-2 font-mono text-3xl font-medium tabular-nums">{card.value}</div>
+            <div className="mt-2 break-words text-2xl font-semibold tabular-nums">{card.value}</div>
             <div className="mt-2 text-xs text-[var(--ink-muted)]">{card.meta}</div>
           </CursorRevealCard>
         ))}
@@ -184,32 +258,36 @@ export function DashboardView({
 
       {/* Main Chart + Watchlist */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {isEnabled("chart_movements") && (
+        {!starting && isEnabled("chart_movements") && (
           <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-7">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium">{tx("Recent Stock Movements")}</h2>
-              <button
-                type="button"
-                onClick={() => onNavigate("reports")}
-                className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
-              >
-                {tx("View full report & memos")}
-              </button>
+              {(enabled.has("dispatch") || enabled.has("reporting")) && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("reports")}
+                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                >
+                  {tx("View full report & memos")}
+                </button>
+              )}
             </div>
 
             {metrics.recent_movements.length === 0 ? (
               <div className="mt-6 rounded-xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--ink-muted)]">
-                {tx("No stock movements yet. Receive a purchase order or approve an Excel import to populate the ledger.")}
+                {tx(
+                  "No stock movements yet. Receive a purchase order or approve an Excel import to populate the ledger.",
+                )}
               </div>
             ) : (
               <div className="mt-5 space-y-2.5">
                 {metrics.recent_movements.slice(0, 7).map((mov) => {
-                  const pct = Math.max(10, Math.round((Math.abs(mov.qty_delta) / maxAbsDelta) * 100));
+                  const pct = Math.max(0, Math.round((Math.abs(mov.qty_delta) / maxAbsDelta) * 100));
                   const positive = mov.qty_delta >= 0;
                   return (
                     <div key={mov.id} className="grid grid-cols-12 items-center gap-3 text-xs">
                       <div className="col-span-3 truncate font-mono">{mov.sku}</div>
-                      <div className="col-span-6 h-5 rounded-md bg-[var(--surface-tint)] p-0.5">
+                      <div className="col-span-5 h-5 rounded-md bg-[var(--surface-tint)] p-0.5">
                         <div
                           className="h-full rounded-sm transition-all"
                           style={{
@@ -218,8 +296,12 @@ export function DashboardView({
                           }}
                         />
                       </div>
-                      <div className="col-span-3 text-right font-mono tabular-nums">
-                        {positive ? `+${num(mov.qty_delta)}` : num(mov.qty_delta)} · {mov.movement_type}
+                      <div className="col-span-4 text-right tabular-nums break-words">
+                        {positive ? `+${num(mov.qty_delta)}` : num(mov.qty_delta)} ·{" "}
+                        {mov.note === "Opening stock" ? tr("Opening stock", "প্রারম্ভিক মজুদ") : mov.movement_type}
+                        <div className="text-[var(--ink-muted)]">
+                          {tr("Balance", "ব্যালেন্স")} {num(mov.balance_after)}
+                        </div>
                       </div>
                     </div>
                   );
@@ -229,17 +311,19 @@ export function DashboardView({
           </div>
         )}
 
-        {isEnabled("list_low_stock") && (
+        {!starting && isEnabled("list_low_stock") && (
           <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium">{tx("Items Needing Reorder")}</h2>
-              <button
-                type="button"
-                onClick={() => onNavigate("procurement")}
-                className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
-              >
-                {tx("Create Purchase Order")}
-              </button>
+              {enabled.has("procurement") && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("procurement")}
+                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                >
+                  {tx("Create Purchase Order")}
+                </button>
+              )}
             </div>
 
             {metrics.low_stock_items.length === 0 ? (
@@ -255,8 +339,12 @@ export function DashboardView({
                       <div className="font-mono text-[var(--ink-muted)]">{item.sku}</div>
                     </div>
                     <div className="text-right font-mono tabular-nums">
-                      <div className="font-medium text-[#B4232C]">{tr(`${item.on_hand} on hand`, `${num(item.on_hand)} মজুদ`)}</div>
-                      <div className="text-[var(--ink-muted)]">{tr(`min ${item.reorder_point}`, `সর্বনিম্ন ${num(item.reorder_point)}`)}</div>
+                      <div className="font-medium text-[#B4232C]">
+                        {tr(`${item.on_hand} on hand`, `${num(item.on_hand)} মজুদ`)}
+                      </div>
+                      <div className="text-[var(--ink-muted)]">
+                        {tr(`min ${item.reorder_point}`, `সর্বনিম্ন ${num(item.reorder_point)}`)}
+                      </div>
                     </div>
                   </div>
                 ))}

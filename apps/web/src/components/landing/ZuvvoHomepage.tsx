@@ -2,13 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import {
   ArrowRight,
-  ArrowUpRight,
   Boxes,
   Check,
   Database,
@@ -35,10 +30,7 @@ import {
   CursorRevealCard,
   PhysicsButton,
   Tilt3DCard,
-  WarehouseParticleVortex,
 } from "@/components/motion/effects";
-
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const CONNECTED_FLOW = [
   { key: "inventory", label: "Inventory", icon: Boxes, note: "Real-time on-hand & reserved stock per bin" },
@@ -155,7 +147,6 @@ const DASHBOARD_SAMPLE = {
     skus: "1,284",
     units: "48,920",
     lowStock: "14",
-    openPOs: "7",
     bars: [62, 74, 58, 86, 92, 68, 79],
     rows: [
       { sku: "DH-101", name: "Thermal Barcode Label Roll", bin: "A-01-04", qty: "1,240", status: "Healthy" },
@@ -168,7 +159,6 @@ const DASHBOARD_SAMPLE = {
     skus: "640",
     units: "21,310",
     lowStock: "6",
-    openPOs: "3",
     bars: [44, 52, 69, 64, 71, 82, 55],
     rows: [
       { sku: "CT-410", name: "Corrugated Export Pallet", bin: "P-04-01", qty: "310", status: "Healthy" },
@@ -179,7 +169,7 @@ const DASHBOARD_SAMPLE = {
 };
 
 export function ZuvvoHomepage() {
-  const reduced = useReducedMotion();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -202,46 +192,13 @@ export function ZuvvoHomepage() {
   const [excelTab, setExcelTab] = useState<keyof typeof EXCEL_DEMOS>("mixed");
   const [excelView, setExcelView] = useState<"before" | "after">("after");
   const [previewHub, setPreviewHub] = useState<"dhaka" | "ctg">("dhaka");
-  const [contactSent, setContactSent] = useState(false);
-
-  // Smooth scrolling via Lenis + GSAP ScrollTrigger staggered cards
-  useEffect(() => {
-    if (reduced) return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    const ctx = gsap.context(() => {
-      gsap.from(".gsap-step-card", {
-        scrollTrigger: { trigger: "#how-it-works", start: "top 80%", once: true },
-        y: 18,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.06,
-        ease: "power2.out",
-      });
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      ctx.revert();
-    };
-  }, [reduced]);
-
   const demo = EXCEL_DEMOS[excelTab];
   const hub = DASHBOARD_SAMPLE[previewHub];
 
   return (
     <div className="min-h-screen bg-[#FCF9EC] text-[#00105B]">
       {/* 1. Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#00105B]/10 bg-[#FCF9EC]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#00105B]/10 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
           <Link href="/" className="focus-visible:rounded-md">
             <ZuvvoLogo />
@@ -250,10 +207,10 @@ export function ZuvvoHomepage() {
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#00105B]/80 lg:flex" aria-label="Primary">
             <a href="#product" className="hover:text-[#00105B] transition-colors">Product</a>
             <a href="#features" className="hover:text-[#00105B] transition-colors">Features</a>
-            <a href="#ai-excel" className="hover:text-[#00105B] transition-colors">AI Capabilities</a>
+            <a href="#ai-excel" className="hover:text-[#00105B] transition-colors">Spreadsheet import</a>
             <a href="#how-it-works" className="hover:text-[#00105B] transition-colors">How It Works</a>
             <a href="#security" className="hover:text-[#00105B] transition-colors">Security</a>
-            <a href="#contact" className="hover:text-[#00105B] transition-colors">Contact</a>
+            <a href="#dashboard-showcase" className="hover:text-[#00105B] transition-colors">Demo</a>
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
@@ -304,10 +261,10 @@ export function ZuvvoHomepage() {
             <div className="flex flex-col gap-3 text-sm font-medium">
               <a href="#product" onClick={() => setMobileOpen(false)} className="py-1.5">Product</a>
               <a href="#features" onClick={() => setMobileOpen(false)} className="py-1.5">Features</a>
-              <a href="#ai-excel" onClick={() => setMobileOpen(false)} className="py-1.5">AI Capabilities</a>
+              <a href="#ai-excel" onClick={() => setMobileOpen(false)} className="py-1.5">Spreadsheet import</a>
               <a href="#how-it-works" onClick={() => setMobileOpen(false)} className="py-1.5">How It Works</a>
               <a href="#security" onClick={() => setMobileOpen(false)} className="py-1.5">Security</a>
-              <a href="#contact" onClick={() => setMobileOpen(false)} className="py-1.5">Contact</a>
+              <a href="#dashboard-showcase" onClick={() => setMobileOpen(false)} className="py-1.5">Demo</a>
               <div className="mt-2 flex items-center gap-3 border-t border-[#00105B]/10 pt-3">
                 {isLoggedIn ? (
                   <>
@@ -338,81 +295,54 @@ export function ZuvvoHomepage() {
         )}
       </header>
 
-      {/* 2. Hero Section */}
-      <section className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden bg-[#00105B] text-[#FCF9EC]">
-        <div className="zuvvo-bay-grid absolute inset-0 opacity-65" aria-hidden="true" />
-
-        {/* Full-hero Three.js Particle Vortex + Cursor Repel */}
-        <div className="absolute inset-0 opacity-95">
-          <WarehouseParticleVortex />
-        </div>
-
-        {/* Calm navy legibility veil behind typography while keeping right/backdrop open for 3D motion */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_24%_50%,rgba(0,16,91,0.82)_0%,rgba(0,16,91,0.42)_48%,transparent_82%)]"
-        />
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-8 sm:py-24">
-          <div className="max-w-4xl">
-            <motion.p
-              initial={reduced ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              className="font-mono text-xs tracking-wider text-[#C9B5E0]"
-            >
-              ZUVVO · ENTERPRISE WAREHOUSE &amp; SUPPLY CHAIN PLATFORM
-            </motion.p>
-
-            <motion.h1
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: EASE }}
-              className="mt-4 text-4xl font-semibold tracking-[-0.03em] leading-[1.05] text-[#FCF9EC] sm:text-5xl lg:text-[64px]"
-            >
-              Your Entire Warehouse. Connected. Intelligent. Under Control.
-            </motion.h1>
-
-            <motion.p
-              initial={reduced ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: EASE }}
-              className="mt-6 max-w-2xl text-base leading-7 text-[#FCF9EC]/85 sm:text-lg"
-            >
-              Transform your inventory and supply chain operations with an AI-powered platform that understands your business, organizes your data and helps you make smarter operational decisions.
-            </motion.p>
-
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: EASE }}
-              className="mt-8 flex flex-wrap items-center gap-4"
-            >
-              <Link href={isLoggedIn ? "/app" : "/register"}>
-                <PhysicsButton variant="ivory" magnetic className="h-12 px-6 text-sm font-semibold">
-                  {isLoggedIn ? "Dashboard" : "Get Started"} <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                </PhysicsButton>
+      <section className="stock-hero text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[.94fr_1.06fr] lg:py-28">
+          <div>
+            <p className="flex items-center gap-3 text-xs font-semibold tracking-[.14em] text-[#c5ceff]"><Boxes size={19}/> INVENTORY MANAGEMENT</p>
+            <h1 className="mt-6 text-[clamp(2rem,4.7vw,4.1rem)] leading-[1.08] font-semibold tracking-[-.055em]">Know your stock.<br/><span className="text-[#bfbeff]">See what to order.</span></h1>
+            <p className="mt-6 max-w-md text-lg leading-8 text-[#d9e1ff]">Track products across shops and warehouses. Enter stock by hand or bring your own Bangla or English spreadsheet.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-6 text-sm font-semibold">
+              <Link href={isLoggedIn ? "/app" : "/register"} className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-4 text-[#00105b] hover:bg-indigo-100">
+                {isLoggedIn ? "Open dashboard" : "Set up my business"} <ArrowRight size={17}/>
               </Link>
-              <a href="#dashboard-showcase">
-                <PhysicsButton variant="ghost" className="h-12 border-[#FCF9EC]/25 px-6 text-sm text-[#FCF9EC] hover:bg-[#FCF9EC]/10">
-                  Explore Platform
-                </PhysicsButton>
-              </a>
-            </motion.div>
-
-            <div className="mt-12 grid max-w-2xl grid-cols-1 gap-6 border-t border-[#FCF9EC]/15 pt-6 text-xs text-[#C9B5E0] sm:grid-cols-3">
-              <div>
-                <div className="text-base font-medium text-[#FCF9EC]">Bangla &amp; English</div>
-                <div className="mt-1 text-[#FCF9EC]/65">Bilingual spreadsheets &amp; memos</div>
+              <a href="#ai-excel" className="inline-flex items-center gap-2 hover:underline">Preview import <FileSpreadsheet size={17}/></a>
+            </div>
+          </div>
+          <div id="dashboard-showcase" className="min-w-0 rounded-[22px] border border-white/25 bg-white/10 p-2 shadow-2xl sm:p-3">
+            <div className="rounded-[14px] bg-white p-4 text-[#111d50] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-sm font-semibold"><LayoutDashboard size={17}/> Stock overview</div>
+                <span className="text-xs text-slate-600">Sample data</span>
               </div>
-              <div>
-                <div className="text-base font-medium text-[#FCF9EC]">Private Workspaces</div>
-                <div className="mt-1 text-[#FCF9EC]/65">Dedicated company data isolation</div>
+              <div className="mt-5 flex gap-1 rounded-lg bg-[#f1f3fa] p-1">
+                {(["dhaka","ctg"] as const).map(key => (
+                  <button key={key} aria-pressed={previewHub===key} onClick={()=>setPreviewHub(key)}
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md px-1 py-2 text-xs font-medium text-slate-600 aria-pressed:bg-white aria-pressed:text-[#383faa] aria-pressed:shadow-sm">
+                    <Warehouse size={15} className="hidden sm:block"/>{DASHBOARD_SAMPLE[key].name.split(" (")[0]}
+                  </button>
+                ))}
               </div>
-              <div>
-                <div className="text-base font-medium text-[#FCF9EC]">Audit-Ready Ledger</div>
-                <div className="mt-1 text-[#FCF9EC]/65">Stock, procurement &amp; dispatch control</div>
+              <div aria-live="polite" className="my-5 grid grid-cols-3 divide-x divide-slate-200 text-xs text-slate-600">
+                {[[ "In stock", hub.units ],["Products",hub.skus],["Low stock",hub.lowStock]].map(([label,value],i)=>(
+                  <div key={label} className="pl-3 first:pl-0 sm:pl-6">{label}<strong className={`mt-1 block text-xl font-semibold tabular-nums sm:text-3xl ${i===2?"text-amber-700":"text-[#111d50]"}`}>{value}</strong></div>
+                ))}
               </div>
+              <div className="flex justify-between border-t border-slate-200 pt-4 text-xs font-semibold">Units moved<span className="font-normal text-slate-600">Sample week</span></div>
+              <div className="my-4 flex gap-2 sm:gap-4">
+                {hub.bars.map((value,i)=>(
+                  <div key={i} className="group flex flex-1 flex-col items-center justify-end gap-1 text-[11px] tabular-nums text-slate-600">
+                    {value}<div style={{height:value*.85}} className="w-full max-w-11 rounded-t-md bg-[#a9b3fa] transition-[height] group-last:bg-[#5254c4]"/>
+                    {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}
+                  </div>
+                ))}
+              </div>
+              {hub.rows.map(row=>(
+                <div key={row.sku} className="flex items-center gap-3 border-t border-slate-100 py-2.5 text-xs last:pb-0">
+                  <span className="hidden font-mono text-slate-500 sm:block">{row.sku}</span>
+                  <span className="flex-1">{row.name}</span><b>{row.qty}</b>
+                  <span className={`w-19 rounded-md py-1 text-center text-[11px] font-medium ${row.status==="Healthy"?"bg-emerald-50 text-emerald-800":"bg-amber-50 text-amber-800"}`}>{row.status}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -422,12 +352,12 @@ export function ZuvvoHomepage() {
       <section id="product" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
         <ClipReveal>
           <div className="max-w-2xl">
-            <p className="font-mono text-xs text-[#6061B6]">Connected operations architecture</p>
+            <p className="font-mono text-xs text-[#6061B6]">How stock moves</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Every warehouse step linked to one auditable ledger
+              Follow stock from purchase to delivery
             </h2>
             <p className="mt-3 text-base text-[#00105B]/75">
-              Select a link in the supply chain to inspect how ZUVVO keeps stock balances synchronized from supplier purchase order to outbound dispatch.
+              Choose a step to see what your team can track.
             </p>
           </div>
         </ClipReveal>
@@ -666,119 +596,6 @@ export function ZuvvoHomepage() {
         </div>
       </section>
 
-      {/* 7. Dashboard Showcase */}
-      <section id="dashboard-showcase" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-xs text-[#6061B6]">Workspace preview</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-              High-clarity dashboard built for daily operations
-            </h2>
-          </div>
-          <div className="inline-flex rounded-lg border border-[#00105B]/15 bg-white p-1">
-            <button
-              type="button"
-              onClick={() => setPreviewHub("dhaka")}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                previewHub === "dhaka" ? "bg-[#00105B] text-[#FCF9EC]" : "text-[#00105B]/70"
-              }`}
-            >
-              Dhaka Central
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewHub("ctg")}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                previewHub === "ctg" ? "bg-[#00105B] text-[#FCF9EC]" : "text-[#00105B]/70"
-              }`}
-            >
-              Chattogram Port
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-8 rounded-[18px] border border-[#00105B]/15 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#00105B]/10 pb-4">
-            <div className="font-medium">{hub.name}</div>
-            <Link
-              href={isLoggedIn ? "/app" : "/register"}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#6061B6] hover:underline"
-            >
-              {isLoggedIn ? "Open live workspace" : "Launch live workspace"} <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Active SKUs", value: hub.skus },
-              { label: "Units on Hand", value: hub.units },
-              { label: "Low Stock Alerts", value: hub.lowStock },
-              { label: "Open Purchase Orders", value: hub.openPOs },
-            ].map((kpi) => (
-              <div key={kpi.label} className="rounded-xl border border-[#00105B]/10 bg-[#FCF9EC] p-4">
-                <div className="text-xs text-[#00105B]/65">{kpi.label}</div>
-                <div className="mt-2 font-mono text-2xl font-medium tabular-nums">{kpi.value}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            <div className="rounded-xl border border-[#00105B]/10 bg-[#FCF9EC]/60 p-4 lg:col-span-5">
-              <div className="text-xs font-medium text-[#00105B]/75">7-Day Ledger Throughput</div>
-              <div className="mt-4 flex h-36 items-end gap-3">
-                {hub.bars.map((val, i) => (
-                  <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-                    <div
-                      className="w-full rounded-t-md transition-all duration-300"
-                      style={{
-                        height: `${val}%`,
-                        backgroundColor: i === 4 ? "#6061B6" : "rgba(0, 16, 91, 0.22)",
-                      }}
-                    />
-                    <span className="font-mono text-[10px] text-[#00105B]/60">D{i + 1}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="overflow-x-auto rounded-xl border border-[#00105B]/10 lg:col-span-7">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#00105B]/10 bg-[#FCF9EC] text-xs text-[#00105B]/70">
-                    <th className="px-4 py-2.5 font-medium">SKU</th>
-                    <th className="px-4 py-2.5 font-medium">Product</th>
-                    <th className="px-4 py-2.5 font-medium">Bin</th>
-                    <th className="px-4 py-2.5 text-right font-medium">On Hand</th>
-                    <th className="px-4 py-2.5 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {hub.rows.map((r) => (
-                    <tr key={r.sku} className="border-b border-[#00105B]/8 last:border-0">
-                      <td className="px-4 py-2.5 font-mono text-xs">{r.sku}</td>
-                      <td className="px-4 py-2.5 text-xs sm:text-sm">{r.name}</td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-[#00105B]/65">{r.bin}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums">{r.qty}</td>
-                      <td className="px-4 py-2.5 text-xs">
-                        <span
-                          className={`inline-block rounded-md px-2 py-0.5 font-medium ${
-                            r.status === "Low Stock"
-                              ? "bg-[#C9B5E0]/50 text-[#00105B]"
-                              : "bg-[#00105B]/8 text-[#00105B]"
-                          }`}
-                        >
-                          {r.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 8. Security and Privacy Section */}
       <section id="security" className="border-y border-[#00105B]/10 bg-[#F4EFE0]/60 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
@@ -831,22 +648,19 @@ export function ZuvvoHomepage() {
         <div className="max-w-2xl">
           <p className="font-mono text-xs text-[#6061B6]">Guided onboarding</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            From raw spreadsheet to live warehouse operations in six steps
+            How to record your first stock count
           </h2>
         </div>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            "Register your company workspace and owner account",
-            "Select only the warehouse and supply chain modules you need",
-            "Upload your existing Bangla, English, or mixed Excel files",
-            "Let AI understand columns, units, and data quality gaps",
-            "Review and approve the mapped schema before database write",
-            "Manage receiving, transfers, dispatches, and AI reorder alerts",
+            "Name your business, choose your industry and select the tools you need.",
+            "Add a storage site and a product, or upload your existing Excel or CSV file.",
+            "Enter your count or approve the import. Check the balance and reorder alerts on your dashboard.",
           ].map((step, i) => (
             <div
               key={step}
-              className="gsap-step-card rounded-[14px] border border-[#00105B]/12 bg-white p-5"
+              className="rounded-[14px] border border-[#00105B]/12 bg-white p-5"
             >
               <span className="font-mono text-xs text-[#6061B6]">STEP 0{i + 1}</span>
               <p className="mt-2 text-base font-medium leading-6">{step}</p>
@@ -861,10 +675,10 @@ export function ZuvvoHomepage() {
           <div className="lg:col-span-7">
             <p className="font-mono text-xs text-[#C9B5E0]">READY FOR YOUR OPERATIONS TEAM</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Launch your company&apos;s warehouse workspace today
+              Start with your own stock list
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[#FCF9EC]/78">
-              Create your ZUVVO company workspace in under a minute, upload a Bangla or English spreadsheet, and verify real-time stock control.
+              Choose your business type, then add your first product or review an Excel or CSV file before importing it.
             </p>
             <div className="mt-7 flex flex-wrap gap-4">
               {isLoggedIn ? (
@@ -900,36 +714,12 @@ export function ZuvvoHomepage() {
           </div>
 
           <div className="rounded-[14px] border border-[#FCF9EC]/15 bg-[#071A6E] p-6 lg:col-span-5">
-            <h3 className="text-base font-medium">Request guided walkthrough</h3>
-            {contactSent ? (
-              <div className="mt-4 rounded-lg border border-[#C9B5E0]/35 bg-[#00105B]/60 p-4 text-sm text-[#FCF9EC]">
-                Request noted. Proceed directly to <Link href="/register" className="underline text-[#C9B5E0]">company registration</Link> to test ZUVVO immediately.
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setContactSent(true);
-                }}
-                className="mt-4 space-y-3"
-              >
-                <input
-                  type="text"
-                  required
-                  placeholder="Company name"
-                  className="w-full rounded-lg border border-[#FCF9EC]/20 bg-[#00105B]/70 px-3.5 py-2.5 text-sm text-[#FCF9EC] placeholder:text-[#FCF9EC]/45"
-                />
-                <input
-                  type="email"
-                  required
-                  placeholder="Work email"
-                  className="w-full rounded-lg border border-[#FCF9EC]/20 bg-[#00105B]/70 px-3.5 py-2.5 text-sm text-[#FCF9EC] placeholder:text-[#FCF9EC]/45"
-                />
-                <PhysicsButton type="submit" variant="secondary" className="w-full">
-                  Request Demo
-                </PhysicsButton>
-              </form>
-            )}
+            <h3 className="text-lg font-semibold">Explore before you sign up</h3>
+            <p className="mt-2 text-sm text-indigo-100">Switch between two sample warehouses or review how spreadsheet columns match your inventory fields.</p>
+            <div className="mt-5 flex flex-wrap gap-5 text-sm underline">
+              <a href="#dashboard-showcase">View stock overview</a>
+              <a href="#ai-excel">Preview an import</a>
+            </div>
           </div>
         </div>
       </section>
@@ -947,9 +737,9 @@ export function ZuvvoHomepage() {
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-[#00105B]/75">
             <a href="#product" className="hover:text-[#00105B]">Product</a>
             <a href="#features" className="hover:text-[#00105B]">Features</a>
-            <a href="#ai-excel" className="hover:text-[#00105B]">Documentation</a>
+            <a href="#ai-excel" className="hover:text-[#00105B]">Import preview</a>
             <a href="#security" className="hover:text-[#00105B]">Privacy &amp; Security</a>
-            <a href="#contact" className="hover:text-[#00105B]">Terms &amp; Contact</a>
+            <a href="#contact" className="hover:text-[#00105B]">Get started</a>
             {isLoggedIn ? (
               <>
                 <Link href="/app" className="text-[#6061B6] hover:underline">Dashboard</Link>

@@ -1,34 +1,20 @@
-import React from "react";
-
-export function ZuvvoLogo({
-  light = false,
-  compact = false,
-}: {
-  light?: boolean;
-  compact?: boolean;
-}) {
-  const textColor = light ? "text-[#FCF9EC]" : "text-[#00105B]";
-  const markFill = light ? "#FCF9EC" : "#00105B";
-  const accentFill = light ? "#C9B5E0" : "#6061B6";
-
+export function ZuvvoLogo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none ${textColor}`}>
+    <span className={`inline-flex items-center gap-2 select-none ${light ? "text-white" : "text-[#101e5e]"}`}>
       <svg
-        width="28"
-        height="28"
-        viewBox="0 0 28 28"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
+        width="36"
+        height="36"
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label={compact ? "ZUVVO" : undefined}
+        aria-hidden={!compact}
       >
-        <rect x="2" y="2" width="24" height="24" rx="6" stroke={markFill} strokeWidth="1.75" />
-        <path d="M8 9.5H20L9.5 18.5H20" stroke={markFill} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="20" cy="9.5" r="2" fill={accentFill} />
-        <circle cx="8" cy="18.5" r="2" fill={accentFill} />
+        <rect width="64" height="64" rx="16" fill={light ? "#fff" : "#101e5e"} />
+        <path d="M12 23 20 13H52L44 23Z" fill={light ? "#666bd8" : "#a6acff"} />
+        <path d="M52 13V24L24 51H12V40L39 13Z" fill={light ? "#101e5e" : "#fff"} />
+        <path d="M12 51 22 41H52L44 51Z" fill={light ? "#008976" : "#53dfcf"} />
       </svg>
-      {!compact && (
-        <span className="text-[17px] font-semibold tracking-tight leading-none">ZUVVO</span>
-      )}
+      {!compact && <span className="text-[20px] font-bold leading-none tracking-[-.045em]">ZUVVO</span>}
     </span>
   );
 }

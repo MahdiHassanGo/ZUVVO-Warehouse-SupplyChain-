@@ -1,218 +1,246 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check } from "lucide-react";
-
+import { ArrowRight, Building2, Check } from "lucide-react";
 import { apiFetch, ApiError, setStoredTokens } from "@/lib/api";
-import { PhysicsButton } from "@/components/motion/effects";
 import { ZuvvoLogo } from "@/components/ui/ZuvvoLogo";
 import { INDUSTRY_OPTIONS } from "@/components/workspace/labels";
+import { LanguageProvider, LanguageToggle, useLang } from "@/components/workspace/i18n";
+import { getIndustryProfile } from "@/components/workspace/industryProfiles";
 
-const MODULE_OPTIONS = [
-  { id: "warehouses", label: "Warehouses & Storage Bays" },
-  { id: "suppliers", label: "Suppliers & Vendors" },
-  { id: "procurement", label: "Purchase Orders" },
-  { id: "receiving", label: "Goods Receiving" },
-  { id: "inventory", label: "Inventory Management" },
-  { id: "transfers", label: "Stock Transfers" },
-  { id: "dispatch", label: "Dispatch & Delivery Memos" },
-  { id: "reporting", label: "Inventory Reports & Exports" },
-  { id: "ai_import", label: "AI Excel & CSV Upload (Bangla / English)" },
-  { id: "ai_insights", label: "AI Assistant & Insights" },
+const modules = [
+  ["warehouses", "Storage sites", "গুদাম"],
+  ["inventory", "Inventory", "মজুদ"],
+  ["dispatch", "Dispatch", "ডেলিভারি"],
+  ["reporting", "Reports", "রিপোর্ট"],
+  ["ai_import", "Excel & CSV", "এক্সেল ও CSV"],
+  ["suppliers", "Suppliers", "সরবরাহকারী"],
+  ["procurement", "Purchase orders", "ক্রয় আদেশ"],
+  ["receiving", "Receiving", "পণ্য গ্রহণ"],
+  ["transfers", "Transfers", "স্থানান্তর"],
+  ["ai_insights", "AI assistant", "এআই সহকারী"],
 ];
+const all = modules.map(([id]) => id);
+const basic = all.slice(0, 5);
 
 export default function RegisterPage() {
+  return (
+    <LanguageProvider>
+      <Registration />
+    </LanguageProvider>
+  );
+}
+
+function Registration() {
+  const { lang, tr, industryLabel } = useLang();
   const router = useRouter();
-  const [companyName, setCompanyName] = useState("");
-  const [industry, setIndustry] = useState("Distribution & Fulfillment");
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [selectedModules, setSelectedModules] = useState<string[]>(MODULE_OPTIONS.map((m) => m.id));
+  const [company, setCompany] = useState("");
+  const [industry, setIndustry] = useState(INDUSTRY_OPTIONS[0]);
+  const [selected, setSelected] = useState(all);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { examples, terms } = getIndustryProfile(industry, [], lang);
 
-  function toggleModule(id: string) {
-    setSelectedModules((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function register(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (loading) return;
+    const fields = new FormData(event.currentTarget);
+    const owner = String(fields.get("owner")).trim();
+    if (company.trim().length < 2 || owner.length < 2 || !selected.length) {
+      setError(
+        tr(
+          "Use at least two characters for both names and choose at least one tool.",
+          "দুটি নামেই অন্তত দুই অক্ষর লিখুন এবং অন্তত একটি সেবা বেছে নিন।",
+        ),
+      );
+      return;
+    }
     setError("");
     setLoading(true);
     try {
-      const res = await apiFetch<{ access_token: string; refresh_token: string }>("/api/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          company_name: companyName,
-          industry,
-          full_name: fullName,
-          phone,
-          email,
-          password,
-          selected_modules: selectedModules,
-        }),
-      });
-      setStoredTokens(res.access_token, res.refresh_token);
-      router.push("/app");
+      const result = await apiFetch<{ access_token: string; refresh_token: string }>(
+        "/api/auth/register",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            company_name: company.trim(),
+            industry,
+            full_name: owner,
+            phone: String(fields.get("phone")).trim(),
+            email: fields.get("email"),
+            password: fields.get("password"),
+            selected_modules: selected,
+          }),
+        },
+        false,
+      );
+      setStoredTokens(result.access_token, result.refresh_token);
+      router.replace("/app");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Registration failed");
-    } finally {
+      setError(
+        err instanceof ApiError && err.status === 409
+          ? tr(
+              "This email already has an account. Sign in or use another email.",
+              "এই ইমেইলে অ্যাকাউন্ট আছে। সাইন ইন করুন বা অন্য ইমেইল দিন।",
+            )
+          : err instanceof ApiError && err.status !== 422
+            ? err.message
+            : tr(
+                "Couldn’t register. Check your details and connection.",
+                "নিবন্ধন করা যায়নি। তথ্য ও সংযোগ পরীক্ষা করুন।",
+              ),
+      );
       setLoading(false);
     }
   }
 
   return (
-    <main className="zuvvo-grid-bg min-h-screen bg-[#FCF9EC] px-4 py-10 text-[#00105B]">
-      <div className="mx-auto max-w-4xl rounded-[20px] border border-[#00105B]/15 bg-white p-6 shadow-sm sm:p-10">
-        <div className="flex items-center justify-between">
+    <main className="setup min-h-screen bg-[var(--bg)] px-4 py-6">
+      <div className="mx-auto max-w-5xl">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/">
             <ZuvvoLogo />
           </Link>
-          <Link href="/login" className="text-xs font-medium text-[#6061B6] hover:underline">
-            Already have a workspace? Sign in
-          </Link>
-        </div>
-
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Create your company warehouse workspace
-        </h1>
-        <p className="mt-1.5 text-sm text-[#00105B]/70">
-          Set up a private company workspace with isolated data protection, encrypted spreadsheets, and only the modules your team needs.
-        </p>
-
-        {error && (
-          <div className="mt-4 rounded-lg border border-[#B4232C]/25 bg-[#B4232C]/8 px-3.5 py-2.5 text-xs font-medium text-[#B4232C]">
-            {error}
+          <div className="flex items-center gap-4">
+            <LanguageToggle />
+            <Link className="text-sm font-semibold" href="/login">
+              {tr("Sign in", "সাইন ইন")}
+            </Link>
           </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-6 grid gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-6">
-            <div>
-              <label className="block text-xs font-medium text-[#00105B]/80">Company name</label>
+        </header>
+        <form
+          onSubmit={register}
+          className="mt-8 grid overflow-hidden rounded-3xl border border-[var(--border)] bg-white shadow-sm md:grid-cols-[1.15fr_1fr]"
+        >
+          <div className="min-w-0 space-y-5 p-6 sm:p-10">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {tr("Set up your business", "আপনার ব্যবসা সেট আপ করুন")}
+            </h1>
+            <label>
+              {tr("Business name", "ব্যবসার নাম")}
               <input
-                type="text"
                 required
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Padma Logistics Ltd"
-                className="mt-1.5 w-full rounded-[10px] border border-[#00105B]/18 bg-[#FCF9EC]/60 px-3.5 py-2.5 text-sm"
+                minLength={2}
+                maxLength={160}
+                autoComplete="organization"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder={tr("Padma Traders", "পদ্মা ট্রেডার্স")}
               />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#00105B]/80">
-                Business / Warehouse Type (can be changed anytime in Settings)
-              </label>
-              <select
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                className="mt-1.5 w-full rounded-[10px] border border-[#00105B]/18 bg-[#FCF9EC]/60 px-3.5 py-2.5 text-sm"
-              >
-                {INDUSTRY_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
+            </label>
+            <label>
+              {tr("Business type", "ব্যবসার ধরন")}
+              <select value={industry} onChange={(e) => setIndustry(e.target.value)}>
+                {INDUSTRY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {industryLabel(option)}
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium text-[#00105B]/80">Owner Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Tariq Rahman"
-                  className="mt-1.5 w-full rounded-[10px] border border-[#00105B]/18 bg-[#FCF9EC]/60 px-3.5 py-2.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#00105B]/80">
-                  Contact Phone (shown on printed memos)
-                </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+8801711-000000"
-                  className="mt-1.5 w-full rounded-[10px] border border-[#00105B]/18 bg-[#FCF9EC]/60 px-3.5 py-2.5 text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#00105B]/80">Work email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="tariq@padmalogistics.com"
-                className="mt-1.5 w-full rounded-[10px] border border-[#00105B]/18 bg-[#FCF9EC]/60 px-3.5 py-2.5 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#00105B]/80">Password (min 8 chars)</label>
+            </label>
+            <label>
+              {tr("Owner’s full name", "মালিকের পুরো নাম")}
+              <input name="owner" required autoComplete="name" minLength={2} maxLength={160} />
+            </label>
+            <label>
+              {tr("Phone for printed memos (optional)", "মেমোর জন্য ফোন নম্বর (ঐচ্ছিক)")}
+              <input type="tel" name="phone" autoComplete="tel" maxLength={64} />
+            </label>
+            <label>
+              {tr("Email", "ইমেইল")}
+              <input type="email" name="email" autoComplete="email" required />
+            </label>
+            <label>
+              {tr("Password (8 or more characters)", "পাসওয়ার্ড (অন্তত ৮ অক্ষর)")}
               <input
                 type="password"
-                required
+                name="password"
                 minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a strong password"
-                className="mt-1.5 w-full rounded-[10px] border border-[#00105B]/18 bg-[#FCF9EC]/60 px-3.5 py-2.5 text-sm"
+                maxLength={128}
+                autoComplete="new-password"
+                required
               />
-            </div>
+            </label>
           </div>
-
-          <div className="flex flex-col justify-between rounded-[14px] border border-[#00105B]/12 bg-[#FCF9EC]/75 p-5 lg:col-span-6">
-            <div>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold">Select operational modules</h2>
-                <span className="font-mono text-xs text-[#6061B6]">{selectedModules.length} enabled</span>
+          <div className="flex min-w-0 flex-col gap-5 bg-[#eef0fc] p-6 sm:p-9">
+            <div className="rounded-2xl bg-[#08164f] p-5 text-white">
+              <div className="flex items-center gap-2 text-xs text-indigo-200">
+                <Building2 size={16} />
+                {tr("Workspace preview", "ওয়ার্কস্পেসের নমুনা")}
               </div>
-              <p className="mt-1 text-xs text-[#00105B]/65">
-                You can change enabled modules anytime from workspace settings.
+              <h2 className="mt-3 text-xl font-semibold [overflow-wrap:anywhere]">
+                {company.trim() || tr("Your business", "আপনার ব্যবসা")}
+              </h2>
+              <p className="mt-1 text-sm text-indigo-100">{industryLabel(industry)}</p>
+              <div className="mt-5 border-t border-white/20 pt-4 text-xs text-indigo-200">
+                {tr("Example only", "শুধু উদাহরণ")} · {terms.itemCodeLabel} {examples.sku}
+              </div>
+              <p className="mt-1 text-sm">
+                {examples.productName} · {examples.unit}
               </p>
-
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {MODULE_OPTIONS.map((mod) => {
-                  const active = selectedModules.includes(mod.id);
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => toggleModule(mod.id)}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
-                        active
-                          ? "border-[#6061B6] bg-[#00105B] text-[#FCF9EC]"
-                          : "border-[#00105B]/15 bg-white text-[#00105B]/75 hover:border-[#6061B6]"
-                      }`}
-                    >
-                      <span>{mod.label}</span>
-                      {active && <Check className="h-3.5 w-3.5 text-[#C9B5E0]" strokeWidth={2} />}
-                    </button>
-                  );
-                })}
+            </div>
+            <div>
+              <h2 className="font-semibold">{tr("Choose your tools", "প্রয়োজনীয় সেবা বেছে নিন")}</h2>
+              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                {tr("Change these anytime in Settings.", "সেটিংস থেকে পরে পরিবর্তন করতে পারবেন।")}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {[basic, all].map((ids, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-pressed={ids.length === selected.length && ids.every((id) => selected.includes(id))}
+                    onClick={() => setSelected(ids)}
+                    className="rounded-lg border border-indigo-200 bg-white p-3 text-sm font-medium aria-pressed:border-[#00105b] aria-pressed:bg-[#00105b] aria-pressed:text-white"
+                  >
+                    {i ? tr("Full operations", "সব সেবা") : tr("Small shop", "ছোট দোকান")}
+                  </button>
+                ))}
               </div>
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer py-1">
+                  {tr("Customize tools", "সেবা পরিবর্তন করুন")} ({selected.length})
+                </summary>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {modules.map(([id, en, bn]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={selected.includes(id)}
+                      onClick={() =>
+                        setSelected(
+                          selected.includes(id) ? selected.filter((key) => key !== id) : [...selected, id],
+                        )
+                      }
+                      className="flex items-center justify-between rounded-lg bg-white p-2 text-left text-xs aria-pressed:ring-1 aria-pressed:ring-indigo-500"
+                    >
+                      {tr(en, bn)}
+                      {selected.includes(id) && <Check size={14} />}
+                    </button>
+                  ))}
+                </div>
+              </details>
             </div>
-
-            <div className="mt-6">
-              <PhysicsButton type="submit" disabled={loading} className="h-11 w-full">
-                {loading ? "Provisioning workspace..." : "Create workspace & enter"}
-                <ArrowRight className="h-4 w-4" />
-              </PhysicsButton>
-            </div>
+            <p className="mt-auto text-sm leading-6">
+              {tr(
+                "Your workspace starts empty. Add your own products after signup.",
+                "শুরুতে ওয়ার্কস্পেস খালি থাকবে। নিবন্ধনের পর নিজের পণ্য যোগ করুন।",
+              )}
+            </p>
+            {error && (
+              <p role="alert" className="text-sm text-red-800">
+                {error}
+              </p>
+            )}
+            <button
+              disabled={loading}
+              className="flex items-center justify-center gap-3 rounded-xl bg-[#00105b] p-4 font-semibold text-white hover:bg-indigo-900"
+            >
+              {loading ? tr("Creating…", "তৈরি হচ্ছে…") : tr("Create workspace", "ওয়ার্কস্পেস তৈরি করুন")}
+              <ArrowRight size={18} />
+            </button>
           </div>
         </form>
       </div>
