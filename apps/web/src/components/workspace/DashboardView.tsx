@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { SlidersHorizontal, Sparkles } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
 import { PhysicsButton, CursorRevealCard } from "@/components/motion/effects";
@@ -46,6 +46,7 @@ export function DashboardView({
 }) {
   const { lang, tx, tr, num } = useLang();
   const activeWidgets = widgets.length ? widgets : DEFAULT_WIDGETS;
+  const [unitsOpen, setUnitsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const profile = getIndustryProfile(me?.tenant.industry, products, lang);
@@ -102,10 +103,16 @@ export function DashboardView({
   }
   const showUnit = (unit: string | undefined, value: number) =>
     unit === "bag" ? tr(Math.abs(value) === 1 ? "bag" : "bags", "বস্তা") : unit === "kg" ? tr("kg", "কেজি") : unit;
-  const unitTotals = Array.from(
-    totals,
-    ([unit, value]) => num(value.toLocaleString("en-US")) + " " + showUnit(unit, value),
-  );
+  const unitTotals = Array.from(totals, ([unit, value]) => ({
+    unit,
+    label: showUnit(unit, value),
+    quantity: num(value.toLocaleString("en-US")),
+  }));
+  const expandable = unitTotals.length > 2 && isEnabled("kpi_stock");
+  const unitTitle = tr("Stock by unit", "একক অনুযায়ী মজুদ");
+  const costTitle = tr("Stock at cost", "ক্রয়মূল্য");
+  const currency = me.tenant.currency || "USD";
+  const cost = num(metrics.kpis.inventory_value.toLocaleString("en-US"));
   const kpiCards = [
     {
       id: "kpi_skus",
@@ -118,11 +125,38 @@ export function DashboardView({
     },
     {
       id: "kpi_stock",
-      label: tr("Stock by unit", "একক অনুযায়ী মজুদ"),
-      value: unitTotals.length ? unitTotals.join(" · ") : num(metrics.kpis.total_units.toLocaleString()),
-      meta: tr(
-        `Stock at cost · ${me.tenant.currency || "USD"} ${metrics.kpis.inventory_value.toLocaleString()}`,
-        `ক্রয়মূল্য · ${me.tenant.currency || "USD"} ${num(metrics.kpis.inventory_value.toLocaleString())}`,
+      label: expandable ? costTitle : unitTitle,
+      value: expandable ? (
+        <span className="flex flex-wrap items-baseline gap-x-1.5 text-lg sm:text-xl xl:text-2xl">
+          <span className="text-xs font-medium text-[var(--ink-secondary)]">{currency}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{cost}</span>
+        </span>
+      ) : unitTotals.length ? (
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          {unitTotals.map(({ unit, label, quantity }) => (
+            <span key={unit} className="min-w-0 [overflow-wrap:anywhere]">
+              {quantity} <span className="text-sm font-medium text-[var(--ink-secondary)]">{label}</span>
+            </span>
+          ))}
+        </span>
+      ) : (
+        num(metrics.kpis.total_units.toLocaleString())
+      ),
+      meta: expandable ? (
+        <button
+          type="button"
+          aria-expanded={unitsOpen}
+          aria-controls="stock-units"
+          onClick={() => setUnitsOpen((open) => !open)}
+          className="group -my-2 flex cursor-pointer items-center gap-1 rounded py-2 text-left font-semibold text-[var(--accent)] hover:underline"
+        >
+          <span>
+            {unitTitle} ({num(unitTotals.length)})
+          </span>
+          <ChevronDown size={15} className="shrink-0 group-aria-expanded:rotate-180" />
+        </button>
+      ) : (
+        costTitle + " · " + currency + " " + cost
       ),
     },
     {
@@ -299,6 +333,30 @@ export function DashboardView({
           </CursorRevealCard>
         ))}
       </div>
+
+      {expandable && (
+        <section
+          id="stock-units"
+          hidden={!unitsOpen}
+          aria-label={unitTitle}
+          className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"
+        >
+          <h2 className="mb-3 text-sm font-semibold">{unitTitle}</h2>
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
+            {[...unitTotals]
+              .sort((a, b) => a.unit.localeCompare(b.unit, lang))
+              .map(({ unit, label, quantity }) => (
+                <div
+                  key={unit}
+                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 border-t border-[var(--border)] py-2 text-sm [overflow-wrap:anywhere]"
+                >
+                  <dt className="text-[var(--ink-secondary)]">{label}</dt>
+                  <dd className="font-semibold tabular-nums">{quantity}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+      )}
 
       {/* Main Chart + Watchlist */}
       <div className="grid gap-6 lg:grid-cols-12">
